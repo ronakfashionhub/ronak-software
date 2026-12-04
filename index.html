@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronak Fashion Hub — Shop Software v16</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f7f2ea; color: #2b1a10; }
+header { background: linear-gradient(135deg,#3a2313,#5a3a1c); color: #f5d98b; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 4px solid #c9962e; }
+header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+header .sub { font-size: 12px; color: #e8cf9a; }
+nav { display: flex; gap: 6px; padding: 8px 10px; background: #efe3cd; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; border-bottom: 1px solid #d8c49a; }
+nav button { border: 1.5px solid #8a6d1f; background: #fffaf0; color: #5a3a1c; padding: 7px 12px; border-radius: 20px; font-weight: 600; cursor: pointer; }
+nav button.on { background: #5a3a1c; color: #f5d98b; }
+main { padding: 12px; max-width: 1020px; margin: 0 auto; }
+section { display: none; } section.on { display: block; }
+.card { background: #fffdf8; border: 1px solid #ddd0b8; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(90,58,28,.08); }
+h2 { font-size: 16px; color: #5a3a1c; margin: 4px 0 10px; border-bottom: 2px solid #e5d3a8; padding-bottom: 4px; }
+h3 { font-size: 14px; color: #7a521f; margin: 12px 0 6px; }
+label { font-size: 12px; font-weight: 600; color: #6b543a; display: block; margin-top: 8px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid #c9b48a; border-radius: 7px; font-size: 15px; margin-top: 3px; background: #fff; }
+textarea { min-height: 52px; }
+body, input, select, textarea, table { text-transform: uppercase; }
+#printArea, #printArea * { text-transform: uppercase; }
+#backupText, #restoreText, #set_msg_bill, #set_msg_paid, #set_msg_bday, #set_bday_offer { text-transform: none; }
+#bellBadge { background: #a33; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 12px; margin-left: 4px; display: none; }
+.notifLine { padding: 7px 9px; border: 1px solid #ddd0b8; border-radius: 8px; margin-top: 6px; background: #fff; font-size: 14px; }
+.modalOverlay { display: none; position: fixed; inset: 0; background: rgba(30,18,6,.55); z-index: 60; overflow: auto; padding: 18px 10px; }
+.modalBox { background: #fffdf8; border: 1px solid #ddd0b8; border-radius: 10px; padding: 14px; max-width: 920px; margin: 10px auto; box-shadow: 0 6px 30px rgba(0,0,0,.35); }
+.row { display: flex; gap: 8px; } .row > div { flex: 1; }
+.btn { background: #5a3a1c; color: #f5d98b; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
+.btn.alt { background: #fffaf0; color: #5a3a1c; border: 1.5px solid #8a6d1f; }
+.btn.sm { padding: 6px 10px; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+td, th { border: 1px solid #ddd0b8; padding: 6px; font-size: 13.5px; text-align: left; }
+th { background: #f3e8cf; color: #5a3a1c; }
+.big { font-size: 20px; font-weight: 800; color: #5a3a1c; }
+.mut { color: #857052; font-size: 12.5px; }
+#custInfo { background: #fff3bf; border: 1.5px solid #8a6d1f; color: #2b1a10; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px; }
+#custInfo:empty { display: none; }
+.ownerbox { background: #f3e8cf; border: 1.5px dashed #8a6d1f; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+.pill { display: inline-block; background: #e8cf9a; color: #3a2313; border-radius: 12px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+.kpi { display: flex; gap: 8px; flex-wrap: wrap; } .kpi .card { flex: 1; min-width: 150px; text-align: center; }
+.irow, .mrow, .trow, .wrow { border: 1px solid #ddd0b8; border-radius: 8px; padding: 8px; margin-top: 8px; background: #fff; }
+.mgrid { display: flex; flex-wrap: wrap; gap: 8px; } .mgrid > div { flex: 1 1 30%; min-width: 95px; }
+#printArea { display: none; }
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block; position: static; font-family: Arial, sans-serif; color: #000; }
+  @page { size: A4; margin: 9mm; }
+  .pbill { border: 2px solid #3a2313; }
+  .bhead { background: #3a2313; display: flex; align-items: stretch; }
+  .bhead .bl { padding: 10px 12px; flex: 0 0 33%; }
+  .bhead .bl .nm { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #f5d98b; line-height: 1.05; }
+  .bhead .bl .ns { font-size: 12px; letter-spacing: 4px; color: #f5d98b; font-weight: 700; margin-top: 2px; }
+  .bhead .bl .ph { font-size: 12px; color: #fff; font-weight: 700; margin-top: 7px; line-height: 1.5; }
+  .bhead .bm { padding: 10px 4px; flex: 0 0 21%; color: #d98e32; font-size: 13px; font-weight: 800; line-height: 2; }
+  .bhead .br { flex: 1; background: #fff; color: #000; margin: 8px; display: flex; flex-direction: column; justify-content: center; }
+  .bhead .br .ad { padding: 6px 10px; font-size: 12.5px; font-weight: 700; border-bottom: 2px solid #c9962e; }
+  .bhead .br .brow { display: flex; justify-content: space-between; padding: 5px 10px; font-size: 12.5px; border-bottom: 1px solid #8a6d1f; }
+  .bhead .br .brow:last-child { border-bottom: 0; }
+  .bname { display: flex; gap: 8px; padding: 8px 10px 2px; }
+  .nbox { border: 1.5px solid #8a6d1f; border-radius: 8px; padding: 5px 10px; font-size: 13px; }
+  .pbill table.bitems { margin: 6px 0 0; width: 100%; }
+  .pbill table.bitems td, .pbill table.bitems th { border: 1px solid #8a6d1f; font-size: 12px; padding: 4px 6px; }
+  .pbill table.bitems th { background: #f3e8cf; color: #000; text-align: center; }
+  .pbill table.bitems tr.fill td { height: 20px; }
+  .pbill table.bitems tr.trow2 td { font-size: 12.5px; }
+  .bfoot { display: flex; gap: 10px; padding: 6px 10px 8px; align-items: flex-start; }
+  .bfoot .rules { flex: 1; font-size: 9.5px; }
+  .bfoot .for { font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .pjob { border: 2px solid #3a2313; margin-top: 6mm; page-break-inside: avoid; }
+  .pjob .jt { background: #3a2313; color: #f5d98b; font-weight: 800; padding: 5px 10px; font-size: 14px; letter-spacing: .5px; }
+  .pjob table { margin: 0; width: 100%; }
+  .pjob td, .pjob th { border: 1px solid #8a6d1f; font-size: 11.5px; padding: 3px 6px; }
+  .pjob th { background: #f3e8cf; color: #000; }
+  .pjob .jhead td.lbl { background: #f3e8cf; font-weight: 700; width: 13%; }
+  .jbody { display: flex; }
+  .jleft { flex: 0 0 36%; border-right: 1px solid #8a6d1f; }
+  .jright { flex: 1; }
+  .jnote { padding: 5px 6px; font-size: 11.5px; border-top: 1px solid #8a6d1f; }
+}
+#loginOverlay { position: fixed; inset: 0; z-index: 9999; background: #f7ecd2; display: none; align-items: center; justify-content: center; padding: 16px; }
+.loginBox { background: #fffdf5; border: 2px solid #8a6d1f; border-radius: 14px; padding: 26px 24px; max-width: 380px; width: 100%; box-shadow: 0 8px 30px rgba(90,70,10,.25); }
+.loginBox h1 { color: #6b5510; margin: 0 0 2px; font-size: 24px; text-align: center; }
+.loginBox .sub { text-align: center; color: #8a6d1f; font-size: 12.5px; letter-spacing: 1px; margin-bottom: 14px; }
+.loginBox label { display: block; margin-top: 10px; font-weight: 700; font-size: 13px; color: #5c4a12; }
+.loginBox input { width: 100%; padding: 10px; margin-top: 4px; border: 1.5px solid #c9b269; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+.loginBox .btn { width: 100%; margin-top: 16px; padding: 11px; font-size: 15.5px; }
+.loginErr { color: #a33; font-weight: 700; min-height: 18px; text-align: center; }
+body.locked { overflow: hidden; }
+</style></head>
+<body>
+<div id="loginOverlay">
+  <div class="loginBox">
+    <h1>RONAK FASHION HUB</h1>
+    <div class="sub">SHOP SOFTWARE — LOG IN</div>
+    <div id="loadForm" style="display:none">
+      <p class="mut" style="text-align:center" id="loadMsg">Checking for your login…</p>
+    </div>
+    <div id="noConnForm" style="display:none">
+      <p class="mut" style="text-align:center">No login found on this device, and the backbone (cloud copy) could not be reached.<br><br>If this device was used before, connect to the internet and try again.<br>Only if this is truly the FIRST setup ever, create the owner login here.</p>
+      <button class="btn" id="nc_retry">Try again</button>
+      <button class="btn alt" id="nc_setup" style="margin-top:8px">This is the first setup — create owner login</button>
+    </div>
+    <div id="loginForm">
+      <label>Username</label><input id="li_user" autocomplete="off">
+      <label>Password</label><input id="li_pass" type="password">
+      <button class="btn" id="li_btn">Log in</button>
+      <p class="loginErr" id="li_err"></p>
+    </div>
+    <div id="setupForm" style="display:none">
+      <p class="mut" style="text-align:center">FIRST TIME — CREATE THE OWNER LOGIN.<br>Only the owner should do this step.</p>
+      <label>Owner username</label><input id="su_user" autocomplete="off">
+      <label>Password</label><input id="su_pass" type="password">
+      <label>Password again</label><input id="su_pass2" type="password">
+      <button class="btn" id="su_btn">Create owner login</button>
+      <p class="loginErr" id="su_err"></p>
+    </div>
+  </div>
+</div>
+<header>
+  <div><h1 id="shopTitle">RONAK FASHION HUB</h1><div class="sub">SUITING · SHIRTING · ETHNICWEAR · TAILORING — Dakor</div></div>
+  <div class="sub">Shop Software v18</div>
+</header>
+<nav>
+  <button data-tab="billing" class="on">🧾 Billing</button>
+  <button data-tab="orders">📋 Orders</button>
+  <button data-tab="workers">✂️ Workers</button>
+  <button data-tab="today">📅 Today's Bills</button>
+  <button data-tab="stock">🧵 Stock</button>
+  <button data-tab="suppliers">🏭 Suppliers</button>
+  <button data-tab="customers">👤 Customers</button>
+  <button data-tab="reports">📊 Reports</button>
+  <button data-tab="settings">⚙️ Settings</button>
+  <span id="bb_sync" title="Backbone not set up" style="margin-left:auto;align-self:center;color:#999;font-size:13px">☁️</span>
+  <button id="bellBtn" title="Notifications">🔔<span id="bellBadge"></span></button>
+  <span id="whoAmI" style="align-self:center;font-size:12.5px;color:#6b5510;font-weight:700"></span>
+  <button id="lockBtn" title="Lock the software">🔒 Lock</button>
+</nav>
+<main>
+<div id="birthdayBanner" class="card" style="display:none;background:#fff3bf;border:1.5px solid #8a6d1f"></div>
+
+<!-- ============ NOTIFICATIONS ============ -->
+<section id="tab-notifications">
+  <div class="card"><h2>🔔 Notifications</h2><div id="notifList"></div></div>
+</section>
+
+<!-- ============ BILLING ============ -->
+<section id="tab-billing" class="on">
+  <div class="card">
+    <h2>New Bill</h2>
+    <div id="editNotice" style="display:none;background:#ffe3e3;border:1.5px solid #a33;border-radius:8px;padding:8px 10px;margin-bottom:8px"></div>
+    <div id="notifyBox" style="margin-bottom:8px"></div>
+    <div class="row">
+      <div><label>Customer name (type to search)</label><input id="b_name" list="custList" autocomplete="off"><datalist id="custList"></datalist></div>
+      <div><label>Contact number</label><input id="b_phone" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label>Address</label><input id="b_addr"></div>
+      <div><label>Date of birth</label><input id="b_dob" type="date"></div>
+      <div><label>Weight (kg)</label><input id="b_weight" type="number"></div>
+    </div>
+    <div id="custInfo"></div>
+    <div class="row">
+      <div><label>Bill date</label><input id="b_date" type="date"></div>
+      <div><label>Delivery date</label><input id="b_ddate" type="date"></div>
+    </div>
+    <h3>Items</h3>
+    <div id="items"></div>
+    <button class="btn alt sm" id="addItem">+ Add item</button>
+    <h3>Measurements (edit here — saving the bill updates the customer's record)</h3>
+    <div id="billMeas"><p class="mut">Measurement boxes appear for the garments in this bill.</p></div>
+    <div class="row">
+      <div><label>Discount ₹</label><input id="b_disc" type="number" value="0" min="0"></div>
+      <div><label>Advance paid ₹</label><input id="b_adv" type="number" value="0" min="0"></div>
+      <div><label>Payment mode</label><select id="b_mode"><option>Cash</option><option>UPI</option><option>Gateway link</option><option>Card</option></select></div>
+    </div>
+    <div class="ownerbox">
+      <b>🔒 Office use only — never printed on the customer's bill</b>
+      <div class="row">
+        <div><label>Referred by (who sent this customer)</label><input id="b_ref" list="custList"></div>
+        <div><label>Use this customer's referral points?</label><select id="b_usepoints"><option value="no">No</option><option value="yes">Yes — deduct points</option></select></div>
+      </div>
+    </div>
+    <p style="margin-top:12px">Subtotal: <b id="sumSub">₹0</b> · Discount: <b id="sumDisc">₹0</b> · Points off: <b id="sumPts">₹0</b><br>
+    <span class="big">Total: <span id="sumTot">₹0</span></span> · Advance: <b id="sumAdv">₹0</b> · Credit (remaining): <b id="sumCred">₹0</b></p>
+    <button class="btn" id="saveBill">Save Bill</button>
+    <button class="btn alt" id="printLast">🖨 Print last bill + parchis</button>
+    <button class="btn alt" id="printLastBillOnly">🖨 Print bill only (PDF)</button>
+    <p class="mut" id="billMsg"></p>
+  </div>
+</section>
+
+
+<!-- ============ ORDERS ============ -->
+<section id="tab-orders">
+  <div class="card"><h2>Orders (all bills)</h2>
+    <div class="row"><div><label>Show</label><select id="o_filter"><option value="all">All orders</option><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Partial">Partially paid</option></select></div>
+    <div><label>Search (bill no., customer name or contact number)</label><input id="o_search" placeholder="Type to search orders…"></div></div>
+    <div id="ordersList"></div>
+  </div>
+  <div class="card" id="orderDetailCard" style="display:none"><div id="orderDetail"></div></div>
+</section>
+
+<!-- ============ CUSTOMERS ============ -->
+<section id="tab-customers">
+  <div class="card" id="custProfileCard" style="display:none"></div>
+  <div class="card"><h2>All Customers</h2>
+    <input id="custSearch" placeholder="Search name or phone…">
+    <p class="mut">Points are shown only inside a customer's profile. To add or edit a customer, use the Billing page — details save with the bill.</p>
+    <div id="custTable"></div>
+  </div>
+</section>
+
+<!-- ============ SUPPLIERS ============ -->
+<section id="tab-suppliers">
+  <div class="card">
+    <h2>Add / Edit Supplier</h2>
+    <input type="hidden" id="s_id">
+    <div class="row"><div><label>Supplier name*</label><input id="s_name"></div><div><label>Phone</label><input id="s_phone"></div></div>
+    <label>Address</label><input id="s_addr">
+    <label>Bank details (name, account, IFSC)</label><input id="s_bank">
+    <p style="margin-top:10px"><button class="btn" id="saveSupp">Save Supplier</button></p>
+    <p class="mut" id="suppMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Supplier Bill (their bill to us)</h2>
+    <input type="hidden" id="sb_id">
+    <div class="row"><div><label>Supplier</label><select id="sb_supp"></select></div><div><label>Bill No.</label><input id="sb_no"></div></div>
+    <div class="row"><div><label>Date</label><input id="sb_date" type="date"></div><div><label>Total amount ₹</label><input id="sb_amt" type="number"></div></div>
+    <h3>Takas on this bill (each taka gets its own material code)</h3>
+    <div id="takas"></div>
+    <button class="btn alt sm" id="addTaka">+ Add taka</button>
+    <label>Photo of their bill (optional)</label><input type="file" id="sb_img" accept="image/*">
+    <p style="margin-top:10px"><button class="btn" id="saveSuppBill">Save Supplier Bill</button></p>
+    <p class="mut" id="sbMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Supplier Payment (we paid them)</h2>
+    <div class="row"><div><label>Supplier</label><select id="sp_supp"></select></div><div><label>Amount ₹</label><input id="sp_amt" type="number"></div></div>
+    <div class="row"><div><label>Date</label><input id="sp_date" type="date"></div><div><label>Method</label><select id="sp_method"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></div></div>
+    <p style="margin-top:10px"><button class="btn" id="saveSuppPay">Add Payment</button></p>
+  </div>
+  <div class="card"><h2>Supplier List & History</h2><div id="suppTable"></div><div id="suppHistory"></div></div>
+</section>
+
+<!-- ============ STOCK ============ -->
+<section id="tab-stock">
+  <div class="card">
+    <h2>Racks</h2>
+    <div id="rackFormWrap">
+    <input type="hidden" id="r_editcode">
+    <div class="row"><div><label>Rack code (e.g. R1A)</label><input id="r_code"></div><div><label>Fabric type / category</label><input id="r_cat" placeholder="Polywool, Linen, Velvet…"></div></div>
+    <div class="row"><div><label>Buying price ₹/metre (never shown to customers)</label><input id="r_buy" type="number"></div><div><label>Selling price ₹/metre (shown on bills)</label><input id="r_sell" type="number"></div></div>
+    <p style="margin-top:10px"><button class="btn" id="saveRack">Save Rack</button></p>
+    <p class="mut" id="rackMsg"></p>
+    <p class="mut">Special code <b>OLD</b> is built in for old stock — no fixed price; the rate is typed on the bill.</p>
+    </div>
+    <div id="rackTable"></div>
+  </div>
+  <div class="card">
+    <h2>Stock In (enter the day fabric arrives)</h2>
+    <div id="stockInFormWrap">
+    <input type="hidden" id="si_id">
+    <label>Supplier material code (from the supplier bill — auto-fills supplier, bill no. and rack)</label>
+    <input id="si_code" list="matCodes" autocomplete="off"><datalist id="matCodes"></datalist>
+    <div class="row"><div><label>Rack code (search or select)</label><input id="si_rack" list="rackList" autocomplete="off"><datalist id="rackList"></datalist></div><div><label>Metres added</label><input id="si_m" type="number"></div></div>
+    <div class="row"><div><label>Supplier</label><input id="si_supp"></div><div><label>Bill no.</label><input id="si_billno"></div><div><label>Date</label><input id="si_date" type="date"></div></div>
+    <p style="margin-top:10px"><button class="btn" id="saveStockIn">Add Stock</button></p>
+    </div>
+    <div id="stockInTable"></div>
+  </div>
+</section>
+
+<!-- ============ WORKERS ============ -->
+<section id="tab-workers">
+  <div class="card" id="workerEditCard">
+    <h2>Add / Edit Worker</h2>
+    <input type="hidden" id="w_id">
+    <div class="row"><div><label>Worker name*</label><input id="w_name"></div><div><label>Phone</label><input id="w_phone"></div></div>
+    <h3>Rate paid to this worker per item ₹ (can be changed anytime)</h3>
+    <div id="w_rates" class="mgrid"></div>
+    <p style="margin-top:10px"><button class="btn" id="saveWorker">Save Worker</button> <button class="btn alt" id="clearWorker">Clear</button></p>
+    <p class="mut" id="wMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Give Work</h2>
+    <div class="row"><div><label>Worker</label><select id="gw_worker"></select></div><div><label>Date given</label><input id="gw_date" type="date"></div></div>
+    <div id="remainingWork" class="mut" style="margin-top:8px"></div>
+    <div id="workRows"></div>
+    <button class="btn alt sm" id="addWorkRow">+ Add bill / item</button>
+    <p style="margin-top:10px"><button class="btn" id="saveWork">Save Work Given</button></p>
+    <p class="mut" id="gwMsg" style="color:#a33"></p>
+  </div>
+  <div class="card" id="payWorkerCard">
+    <h2>Pay Worker</h2>
+    <div class="row"><div><label>Worker</label><select id="pw_worker"></select></div><div><label>Amount ₹</label><input id="pw_amt" type="number"></div><div><label>Date</label><input id="pw_date" type="date"></div></div>
+    <p style="margin-top:10px"><button class="btn" id="saveWorkerPay">Add Payment</button></p>
+  </div>
+  <div class="card" id="workerReportCard"><h2>Worker Report (work history, status, outstanding)</h2><div id="workerReport"></div></div>
+  <div class="card"><h2>Pending to Assign (billed work not yet given to a worker)</h2><div id="pendingAssign"></div></div>
+  <div class="card"><h2>Work in Progress (given to a worker, not completed yet)</h2><div id="workProgress"></div></div>
+</section>
+
+<!-- ============ TODAY'S BILLS ============ -->
+<section id="tab-today">
+  <div class="card"><h2>Today's Bills — <span id="todayLabel"></span></h2><div id="todayBills"></div></div>
+  <div class="card"><h2>Day-by-Day History</h2><div id="dayHistory"></div><div id="dayDetail"></div></div>
+</section>
+
+<!-- ============ REPORTS ============ -->
+<section id="tab-reports">
+  <div class="card"><h2>Report Period</h2>
+    <div class="row"><div><label>Range</label><select id="rp_range"><option value="today">Daily (today)</option><option value="month" selected>Monthly (this month)</option><option value="quarter">Quarterly</option><option value="half">Six months</option><option value="year">Yearly</option><option value="custom">Date to date</option></select></div>
+    <div><label>From</label><input id="rp_from" type="date"></div><div><label>To</label><input id="rp_to" type="date"></div></div>
+  </div>
+  <div class="kpi">
+    <div class="card"><div class="mut">Sales (in period)</div><div class="big" id="k_sales">₹0</div></div>
+    <div class="card"><div class="mut">Expenses</div><div class="big" id="k_exp">₹0</div></div>
+    <div class="card"><div class="mut">Paid to suppliers</div><div class="big" id="k_suppaid">₹0</div></div>
+    <div class="card"><div class="mut">Worker pay (in period)</div><div class="big" id="k_wpay">₹0</div></div>
+    <div class="card"><div class="mut">Rough profit (Sales − Expenses − Worker pay − Supplier payments)</div><div class="big" id="k_profit">₹0</div></div>
+  </div>
+  <div class="card"><h2>Add Expense</h2>
+    <div class="row"><div><label>Category</label><select id="e_cat"><option>Rent</option><option>Electricity</option><option>Raw material</option><option>Labour</option><option>Other</option></select></div><div><label>Note</label><input id="e_label" placeholder="e.g. October light bill"></div><div><label>Amount ₹</label><input id="e_amt" type="number"></div><div><label>Date</label><input id="e_date" type="date"></div></div>
+    <p style="margin-top:10px"><button class="btn" id="saveExp">Add Expense</button></p>
+  </div>
+  <div class="card"><h2>Reports — tap a heading to open it</h2>
+    <p><button class="btn alt sm" onclick="showReport('sales')">Sales</button>
+    <button class="btn alt sm" onclick="showReport('stock')">Stock</button>
+    <button class="btn alt sm" onclick="showReport('supp')">Supplier Payment</button>
+    <button class="btn alt sm" onclick="showReport('exp')">Expenses</button>
+    <button class="btn alt sm" onclick="showReport('pending')">Pending Money</button>
+    <button class="btn alt sm" onclick="showReport('worker')">Worker Report</button>
+    <button class="btn sm" onclick="printCurrentReport()">🖨 Print / Save PDF</button></p>
+  </div>
+  <div class="card repBody" id="rep-sales"><h2>Sales Report (selected period)</h2><div id="salesReport"></div></div>
+  <div class="card repBody" id="rep-stock" style="display:none"><h2>Stock Report (selected period)</h2><div id="stockReport"></div></div>
+  <div class="card repBody" id="rep-supp" style="display:none"><h2>Supplier Payment Report (selected period)</h2><div id="suppReport"></div></div>
+  <div class="card repBody" id="rep-exp" style="display:none"><h2>Expenses Report (selected period)</h2><div id="expReport"></div></div>
+  <div class="card repBody" id="rep-pending" style="display:none"><h2>Pending Money (all time) — tap a total for details</h2><div id="pendingBox"></div><div id="pendingDetail"></div></div>
+  <div class="card repBody" id="rep-worker" style="display:none"><h2>Worker Report</h2><div id="workerPayReport"></div></div>
+  <div class="card"><h2>Backup</h2>
+    <p class="mut">The software tries to auto-download a backup once a day. If downloads don't work in this app, use "Show backup text", copy it, and save it in a notes file — restore accepts pasted text too.</p>
+    <button class="btn alt" id="dlBackup">⬇ Download backup</button>
+    <button class="btn alt" id="showBackup">Show backup text</button>
+    <textarea id="backupText" style="display:none" rows="5"></textarea>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="tab-settings">
+  <div class="card"><h2>Shop Settings</h2>
+    <label>Shop name</label><input id="set_name">
+    <label>Address (printed on bill)</label><input id="set_addr">
+    <label>Phone numbers (printed on bill)</label><input id="set_phones">
+    <h3>Bill pre-fill per item type — stitching charge & metres used (pre-filled on every bill when that item is selected, editable on the bill)</h3>
+    <p class="mut">Set both values for each item type here. Example: Shirt stitching ₹400 with 1.6 metres, Pant stitching ₹500 with 1.2 metres. Changing the item type on a bill re-fills both values from this table.</p>
+    <div id="set_prefill"></div>
+    <h3>Customer notification messages (use {name} and {bill} — sent by you on WhatsApp, not auto-sent)</h3>
+    <label>Message when a bill is generated</label><textarea id="set_msg_bill" rows="2"></textarea>
+    <label>Message when full payment is received</label><textarea id="set_msg_paid" rows="2"></textarea>
+    <label>Birthday message</label><textarea id="set_msg_bday" rows="2"></textarea>
+    <label>Birthday offer text</label><input id="set_bday_offer">
+    <div class="row"><div><label>Referral points per referral</label><input id="set_ppr" type="number"></div><div><label>1 point = ₹</label><input id="set_pv" type="number"></div></div>
+    <div class="row"><div><label>Discount limit % (above this, owner PIN needed)</label><input id="set_dlim" type="number"></div><div><label>Owner PIN</label><input id="set_pin"></div></div>
+    <label>Bill rules (printed at the bottom of every bill)</label><textarea id="set_rules" rows="4"></textarea>
+    <h3>Measurement styles manager</h3>
+    <p class="mut">Type or pick any existing style name (built-in or your own) and its fields fill in automatically — change them and save to update that style. You can also delete a style: a deleted style disappears from billing, the pre-fill table above and worker rates.</p>
+    <div class="row"><div><label>Style name</label><input id="cs_name" list="styleNames" placeholder="e.g. Pathani" autocomplete="off"><datalist id="styleNames"></datalist></div><div><label>Fields (comma separated)</label><input id="cs_fields" placeholder="Length, Chest, Waist"></div></div>
+    <p style="margin-top:8px"><button class="btn alt sm" id="addStyle">Add / Save style</button> <button class="btn alt sm" id="deleteStyle">Delete style</button></p>
+    <div id="styleList" class="mut"></div>
+    <p style="margin-top:12px"><button class="btn" id="saveSettings">Save Settings</button></p>
+    <h3>☁️ Backbone (Google Sheet)</h3>
+    <p class="mut">Optional: connect this software to its Google Sheet backbone. Local storage stays the working copy; the backbone is the shared/cloud copy. Paste the Apps Script web app URL (ending in /exec) and its token. Leave both empty to keep the software fully offline.</p>
+    <label>Backbone URL</label><input id="bb_url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <label>Token</label><input id="bb_token" autocomplete="off">
+    <p style="margin-top:8px"><button class="btn alt sm" id="bb_save">⬆️ Save to backbone now</button> <button class="btn alt sm" id="bb_load">⬇️ Load from backbone</button> <button class="btn alt sm" id="bb_test">🔌 Test connection</button></p>
+    <p class="mut" id="bb_status">Backbone not set up.</p>
+    <h3>Restore backup</h3>
+    <input type="file" id="restoreFile" accept=".json,.txt">
+    <label>…or paste backup text here</label><textarea id="restoreText" rows="3"></textarea>
+    <p style="margin-top:8px"><button class="btn alt" id="restoreBtn">Restore from text</button></p>
+    <p class="mut" id="setMsg"></p>
+  </div>
+  <div class="card" id="usersCard">
+    <h2>👥 Logins (Owner only)</h2>
+    <p class="mut">The software opens only after a login. <b>Owner</b> logins see everything. <b>Staff</b> logins get Billing, Orders, Workers (give work only), Today's Bills, Stock (view only, no buying prices) and Customers — no Suppliers, Reports or Settings. Passwords are stored scrambled, never in plain words.</p>
+    <div id="usersList"></div>
+    <h3>Add a login</h3>
+    <div class="row"><div><label>Username</label><input id="nu_name" autocomplete="off"></div><div><label>Password (min 4 characters)</label><input id="nu_pass" type="password"></div><div><label>Role</label><select id="nu_role"><option value="staff">Staff</option><option value="owner">Owner</option></select></div></div>
+    <p style="margin-top:8px"><button class="btn alt sm" id="nu_add">Add login</button></p>
+    <h3>Change my password</h3>
+    <div class="row"><div><label>Current password</label><input id="cp_cur" type="password"></div><div><label>New password (min 4 characters)</label><input id="cp_new" type="password"></div></div>
+    <p style="margin-top:8px"><button class="btn alt sm" id="cp_btn">Change my password</button></p>
+    <p class="mut" id="usersMsg"></p>
+  </div>
+</section>
+</main>
+<div id="listPopup" class="modalOverlay">
+  <div class="modalBox">
+    <h2 id="lpTitle"></h2>
+    <label>Search</label><input id="lpSearch" placeholder="Type to search…">
+    <div id="lpBody"></div>
+    <p style="margin-top:10px"><button class="btn alt" onclick="closeListPopup()">Close</button></p>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+const KEY = "tailorShopV2";
+const BASE_FIELDS = {
+  "Shirt": ["Length","Shoulder","Sleeve","Chest","Waist","Hip","Collar"],
+  "Pant": ["Length","Waist","Hip","Bottom","Knee","Calf","Thigh"],
+  "Jacket": ["Length","Shoulder","Sleeve","Chest","Waist","Hip","Collar"],
+  "Waistcoat": ["Length","Shoulder","Chest","Waist","Hip"],
+  "Sherwani": ["Length","Shoulder","Sleeve","Chest","Waist","Hip"],
+  "Kurta": ["Length","Shoulder","Sleeve","Chest","Waist","Hip"],
+  "Other": []
+};
+const BASE_GARMENTS = Object.keys(BASE_FIELDS);
+const DEFAULT_RULES = "નિયમો : બીલમાં ૫૦ ટકા એડવાન્સ લેવામાં આવશે. ● વેચેલો માલ બદલી અથવા પાછો લેવામાં આવશે નહી. ● બીલ વગર કપડા મળશે નહી. ● ડીલીવરી પછીના ૧૫ દિવસ પછી કપડાંની જવાબદારી નહી. ● ડીલીવરીમાં સંજોગોવસાત ફેરફાર થઈ શકે છે. ● સમય સવારે ૯.૦૦ થી ૧.૦૦, બપોરે ૩.૦૦ થી ૮.૦૦ સુધી. ● ન્યાયક્ષેત્ર ડાકોર રહેશે. ● સોમવારે રજા રહેશે.";
+let S = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; } }
+if (!S) S = { settings:{ shopName:"Ronak Fashion Hub", address:"Opp. Gayatri Temple, Nr. Kabir Nivas, Ganesh Cinema Road, Dakor - 388225", phones:"93762 33650 · 90338 75867",
+    stitch:{ "Shirt":400, "Pant":500, "Jacket":0, "Waistcoat":0, "Sherwani":0, "Kurta":0, "Other":0 },
+    pointsPerReferral:100, pointValue:1, discountLimitPct:20, pin:"1234", rules: DEFAULT_RULES, customStyles:{} },
+  customers:[], racks:[], stockIn:[], bills:[], suppliers:[], suppBills:[], suppPays:[], expenses:[], workers:[], workGiven:[], workerPays:[], billSeq:0, billSeqByMonth:{}, lastAutoBackup:"" };
+function ensureDefaults(){
+  if (!S.billSeqByMonth) S.billSeqByMonth = {};
+  const st = S.settings;
+  if (!Array.isArray(st.deletedStyles)) st.deletedStyles = [];
+  if (!st.metresPerItem) st.metresPerItem = { "Shirt":1.6, "Pant":1.2, "Jacket":0, "Waistcoat":0, "Sherwani":0, "Kurta":0, "Other":0 };
+  GARMENTS0().forEach(g => { if (!(g in st.metresPerItem)) st.metresPerItem[g] = 0; });
+  if (!st.billGeneratedMsg) st.billGeneratedMsg = "Namaste {name}, your bill #{bill} at Ronak Fashion Hub is ready. Thank you for your order!";
+  if (!st.fullPaymentMsg) st.fullPaymentMsg = "Namaste {name}, we have received your full payment for bill #{bill}. Thank you! — Ronak Fashion Hub";
+  if (!st.birthdayMsg) st.birthdayMsg = "Happy Birthday {name}! Warm wishes from Ronak Fashion Hub.";
+  if (st.birthdayOffer === undefined) st.birthdayOffer = "Special birthday offer for you at Ronak Fashion Hub — visit us this week!";
+  if (!st.backboneUrl) st.backboneUrl = "https://script.google.com/macros/s/AKfycbwdf_wBA-yNlH3hWmhTEmDzlF8MkM_w76t__w6bxiec3yGBUTPwEw6JC1DuVsDMjx9uzw/exec";
+  if (!st.backboneToken) st.backboneToken = "ronak-dummy-2026";
+  if (!Array.isArray(st.users)) st.users = [];
+}
+function GARMENTS0(){ const all = Object.assign({}, BASE_FIELDS, (S.settings && S.settings.customStyles) || {}); (((S.settings || {}).deletedStyles) || []).forEach(n => { delete all[n]; }); return Object.keys(all); }
+ensureDefaults();
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); scheduleBackboneSave(); }
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const money = n => "₹" + (Math.round((+n||0)*100)/100).toLocaleString("en-IN");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+function FIELDS(){ const all = Object.assign({}, BASE_FIELDS, S.settings.customStyles||{}); ((S.settings.deletedStyles) || []).forEach(n => { delete all[n]; }); return all; }
+function GARMENTS(){ return Object.keys(FIELDS()); }
+function findStyleName(raw){ const want = String(raw || "").trim().toLowerCase(); if (!want) return null; const keys = [...new Set([...Object.keys(BASE_FIELDS), ...Object.keys(S.settings.customStyles || {})])]; return keys.find(k => k.toLowerCase() === want) || null; }
+const custByPhone = p => S.customers.find(c => c.phone === String(p||"").trim());
+const custByName = n => S.customers.find(c => c.name.toLowerCase() === String(n||"").trim().toLowerCase());
+function findCust(name, phone){ return (phone && custByPhone(phone)) || (name && custByName(name)) || null; }
+function rack(code){ return S.racks.find(r => r.code === code); }
+function rackBalance(code){ let b = 0; S.stockIn.forEach(x => { if (x.rack === code) b += +x.meters; }); S.bills.forEach(bill => bill.items.forEach(it => { if (it.rack === code) b -= (+it.meters||0) * (+it.qty||1); })); return Math.round(b*100)/100; }
+function pointsOf(c){ return c ? (c.points||0) : 0; }
+function custCredit(c){ return S.bills.filter(b => b.customerPhone === c.phone).reduce((a,b) => a + (b.credit||0), 0); }
+function custTotalTx(c){ return S.bills.filter(b => b.customerPhone === c.phone).reduce((a,b) => a + b.total, 0); }
+function suppById(id){ return S.suppliers.find(x => x.id === id); }
+function suppBalance(sid){ const billed = S.suppBills.filter(b => b.supplierId === sid).reduce((a,b) => a + b.amount, 0); const paid = S.suppPays.filter(p => p.supplierId === sid).reduce((a,p) => a + p.amount, 0); return billed - paid; }
+function takaIndex(){ const idx = {}; S.suppBills.forEach(b => (b.takas||[]).forEach(t => { if (t.code) idx[t.code] = { supplierId: b.supplierId, billNo: b.billNo, buyPrice: t.buyPrice || "" }; })); return idx; }
+function statusLabel(b){ if (!b) return ""; if ((+b.credit||0) <= 0) return "Paid"; if ((+b.advance||0) > 0) return "Partial payment done"; return "Full payment pending"; }
+function statusKey(b){ const l = statusLabel(b); return l === "Paid" ? "Paid" : (l === "Partial payment done" ? "Partial" : "Unpaid"); }
+function maybeCreditReferral(bill){
+  if (!bill || (+bill.credit||0) > 0) return;
+  const c = custByPhone(bill.customerPhone); if (!c) return;
+  if (c.referralCredited || !c.referredBy) return;
+  const ref = findCust(c.referredBy, c.referredBy);
+  if (ref && ref.phone !== c.phone) ref.points = pointsOf(ref) + (+S.settings.pointsPerReferral||0);
+  c.referralCredited = true;
+}
+function nextBillNo(dateStr){ const d = dateStr || today(); const prefix = d.slice(2,4) + d.slice(5,7); const seq = (S.billSeqByMonth[prefix]||0) + 1; S.billSeqByMonth[prefix] = seq; return prefix + String(seq).padStart(2,"0"); }
+function fillTpl(tpl, name, billNo){ return String(tpl||"").replaceAll("{name}", name||"").replaceAll("{bill}", billNo||""); }
+function waLink(phone, msg){ let ph = String(phone||"").replace(/\D/g,""); if (ph.length === 10) ph = "91" + ph; return "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg||""); }
+function showNotify(msg, phone){ if (!$("notifyBox")) return; $("notifyBox").innerHTML = `<div style="background:#e6f4ea;border:1.5px solid #3a7d44;border-radius:8px;padding:8px 10px"><b>Notification ready to send (not auto-sent):</b><br>${esc(msg)}<br><a class="btn sm" style="display:inline-block;margin-top:6px;text-decoration:none" target="_blank" href="${waLink(phone, msg)}">Send on WhatsApp</a></div>`; }
+function renderBirthday(){
+  /* Birthdays live ONLY in the bell (notification) section — never as a banner.
+     The banner element is kept in the DOM but always hidden and empty. */
+  const el = $("birthdayBanner"); if (!el) return;
+  el.style.display = "none"; el.innerHTML = "";
+}
+
+/* ---------- tabs ---------- */
+function resetSectionView(tab){
+  /* Re-clicking the already-open tab = FULL reset: the section goes back to
+     exactly how it looks when first opened. Runs before renderAll(). */
+  if (tab === "billing") {
+    if (editingBillId) { /* cancel editing properly: hand back the points that editing had temporarily restored (same as Cancel editing) */
+      if (editingPointsRestored) { const c = currentCust(); if (c) c.points = Math.max(0, pointsOf(c) - editingPointsRestored); editingPointsRestored = 0; save(); }
+      editingBillId = null;
+    }
+    lastBill = null;
+    resetBillForm(); /* clears customer fields, dates (bill date today, delivery blank), ALL item rows (zero rows), measurements, discount/advance 0, use-points No, referred-by, edit notice */
+    $("b_mode").value = "Cash"; /* payment mode back to the first-load default */
+    $("billMsg").textContent = "";
+    const nb = $("notifyBox"); if (nb) nb.innerHTML = ""; /* notification preview hidden */
+  }
+  else if (tab === "orders") { openOrderId = null; const dc = $("orderDetailCard"); if (dc) dc.style.display = "none"; const os = $("o_search"); if (os) os.value = ""; const of = $("o_filter"); if (of) of.value = "all"; }
+  else if (tab === "customers") { const pc = $("custProfileCard"); if (pc) { pc.style.display = "none"; pc.innerHTML = ""; } const cs = $("custSearch"); if (cs) cs.value = ""; }
+  else if (tab === "workers") { wrWorkerId = null; wrExpanded = false; wrDate = null; _tblState["pendassign"] = false; _tblState["workprog"] = false;
+    $("w_id").value = ""; $("w_name").value = ""; $("w_phone").value = ""; $("w_rates").innerHTML = rateInputs(null); $("wMsg").textContent = ""; /* Add/Edit worker blank (edit cancelled) */
+    $("workRows").innerHTML = workRow(); refreshBillNos(); $("gw_date").value = today(); $("gwMsg").textContent = ""; /* Give Work: one blank row, date today (worker select is rebuilt by renderWorkers) */
+    $("pw_amt").value = ""; $("pw_date").value = today(); /* Pay Worker cleared */
+  }
+  else if (tab === "today") { const dd = $("dayDetail"); if (dd) dd.innerHTML = ""; }
+  else if (tab === "reports") { $("rp_range").value = "month"; $("rp_from").value = ""; $("rp_to").value = ""; /* period back to the first-load default */
+    document.querySelectorAll(".repBody").forEach(d => d.style.display = "none"); const rs = $("rep-sales"); if (rs) rs.style.display = "block"; currentReport = "sales"; /* back to the default report shown at first load */
+    const pd = $("pendingDetail"); if (pd) pd.innerHTML = ""; _pendKind = null;
+    ["sales","stock","supp","exp","expcat","pendcust","pendsupp","pendwork","workerpay"].forEach(k => { _tblState[k] = false; }); /* tables collapsed to 4 rows again */
+    $("e_cat").selectedIndex = 0; $("e_label").value = ""; $("e_amt").value = ""; $("e_date").value = today(); /* Add Expense back to defaults */
+    const bt = $("backupText"); if (bt) { bt.style.display = "none"; bt.value = ""; }
+  }
+  else if (tab === "stock") { closeListPopup(); const ls = $("lpSearch"); if (ls) ls.value = "";
+    $("r_editcode").value = ""; $("r_code").value = ""; $("r_cat").value = ""; $("r_buy").value = ""; $("r_sell").value = ""; $("rackMsg").textContent = ""; /* Add Rack cleared, rack edit cancelled */
+    $("si_id").value = ""; $("si_code").value = ""; $("si_rack").value = ""; $("si_m").value = ""; $("si_supp").value = ""; $("si_billno").value = ""; $("si_date").value = today(); /* Stock In cleared, edit cancelled, date today */
+  }
+  else if (tab === "suppliers") { const sh = $("suppHistory"); if (sh) sh.innerHTML = "";
+    $("s_id").value = ""; $("s_name").value = ""; $("s_phone").value = ""; $("s_addr").value = ""; $("s_bank").value = ""; $("suppMsg").textContent = ""; /* Add/Edit supplier cleared (edit cancelled) */
+    $("sb_id").value = ""; $("sb_no").value = ""; $("sb_amt").value = ""; $("sb_date").value = today(); $("takas").innerHTML = takaRow(); sbImageData = ""; $("sb_img").value = ""; $("sbMsg").textContent = ""; /* Supplier Bill: one blank taka row, date today, edit cancelled */
+    $("sp_amt").value = ""; $("sp_date").value = today(); $("sp_method").selectedIndex = 0; /* Supplier Payment cleared, date today */
+  }
+  /* settings: nothing to reset — its saved values ARE its first-open state; renderAll() re-renders it */
+}
+document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
+  if (typeof CUR !== "undefined" && !CUR) return; /* login gate is up */
+  const wasOn = b.classList.contains("on");
+  document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  document.querySelectorAll("main section").forEach(x => x.classList.remove("on")); $("tab-"+b.dataset.tab).classList.add("on");
+  if (wasOn) resetSectionView(b.dataset.tab);
+  renderAll();
+});
+window.gotoTab = name => { const btn = document.querySelector('nav button[data-tab="' + name + '"]'); if (btn) btn.click(); };
+
+/* ---------- notifications (bell) ---------- */
+function computeNotifications(){
+  const list = [];
+  S.customers.filter(c => c.dob && c.dob.slice(5) === today().slice(5)).forEach(c => { const msg = fillTpl(S.settings.birthdayMsg, c.name, "") + " " + (S.settings.birthdayOffer||""); list.push({ html: `🎂 <b>Birthday today:</b> ${esc(c.name)} · ${esc(c.phone)} <a class="btn alt sm" style="text-decoration:none" target="_blank" onclick="event.stopPropagation()" href="${waLink(c.phone, msg)}">WhatsApp</a>`, billId: "" }); });
+  S.bills.forEach(b => { const ds = deliveryStatus(b);
+    if (ds === "DELAYED") list.push({ html: `⏰ <b>Delayed:</b> Bill #${b.no} — ${esc(b.customerName)} (delivery date ${b.ddate || "-"})`, billId: b.id });
+    else if (ds === "READY FOR DELIVERY") list.push({ html: `✅ <b>Ready for delivery:</b> Bill #${b.no} — ${esc(b.customerName)}`, billId: b.id });
+    else if (!b.delivered && b.ddate === today()) list.push({ html: `📦 <b>Delivery due today:</b> Bill #${b.no} — ${esc(b.customerName)}`, billId: b.id });
+  });
+  S.bills.forEach(b => { const seen = {}; (b.items || []).forEach(it => { if (it.fabricOnly || seen[it.garment]) return; seen[it.garment] = 1; const left = billedQty(b.no, it.garment) - assignedQty(b.no, it.garment); if (left > 0) list.push({ html: `✂️ <b>Pending to assign:</b> Bill #${b.no} — ${esc(it.garment)} × ${left} remaining`, billId: "", tab: "workers" }); }); });
+  return list;
+}
+function renderNotifications(){
+  const badge = $("bellBadge"); const box = $("notifList");
+  const list = computeNotifications();
+  if (badge) { badge.textContent = list.length ? list.length : ""; badge.style.display = list.length ? "inline-block" : "none"; }
+  if (!box) return;
+  box.innerHTML = list.length ? list.map(n => `<div class="notifLine"${n.billId ? ` style="cursor:pointer" onclick="openOrderFromProfile('${n.billId}')"` : (n.tab ? ` style="cursor:pointer" onclick="gotoTab('${n.tab}')"` : "")}>${n.html}</div>`).join("") : "<p class='mut'>No notifications.</p>";
+}
+$("bellBtn").onclick = () => {
+  if (typeof CUR !== "undefined" && !CUR) return; /* login gate is up */
+  document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll("main section").forEach(x => x.classList.remove("on")); $("tab-notifications").classList.add("on");
+  renderAll();
+};
+
+/* ---------- customers tab ---------- */
+function renderCustomers(){
+  $("custList").innerHTML = S.customers.map(c => `<option value="${esc(c.name)}">${esc(c.phone)}</option>`).join("");
+  const q = ($("custSearch").value||"").toLowerCase();
+  const list = S.customers.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+  $("custTable").innerHTML = list.length ? `<table><tr><th>Name</th><th>Phone</th><th>Total transactions</th><th>Pending balance</th><th></th></tr>${list.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(custTotalTx(c))}</td><td>${money(custCredit(c))}</td><td><button class="btn alt sm" onclick="openProfile('${c.id}')">Open profile</button></td></tr>`).join("")}</table>` : "<p class='mut'>No customers yet — they are added from the Billing page.</p>";
+}
+$("custSearch").oninput = renderCustomers;
+window.openProfile = id => {
+  const c = S.customers.find(x => x.id === id); if (!c) return;
+  const bills = S.bills.filter(b => b.customerPhone === c.phone);
+  const meas = Object.entries(c.measurements||{}).map(([g,m]) => `<b>${esc(g)}:</b> ${Object.entries(m.fields||{}).filter(([k,v]) => v).map(([k,v]) => esc(k)+" "+esc(v)).join(", ")||"—"}${m.note ? " · Note: "+esc(m.note) : ""}`).join("<br>");
+  $("custProfileCard").style.display = "block";
+  $("custProfileCard").innerHTML = `<h2>${esc(c.name)} — Profile</h2>
+    <p>📞 ${esc(c.phone)} ${c.address ? "· 🏠 "+esc(c.address) : ""} ${c.dob ? "· 🎂 "+esc(c.dob) : ""} ${c.weight ? "· ⚖️ "+esc(c.weight)+" kg" : ""}<br>
+    Referred by: <b>${esc(c.referredBy || "—")}</b> · <span class="pill">Referral points: ${pointsOf(c)} (worth ${money(pointsOf(c)*(+S.settings.pointValue||1))})</span></p>
+    <p><b>Total transactions:</b> ${money(custTotalTx(c))} · <b>Total remaining balance / credit:</b> ${money(custCredit(c))}</p>
+    <h3>Measurements</h3><p>${meas || "None saved yet."}</p>
+    <h3>Transaction history</h3>
+    ${bills.length ? `<table><tr><th>Bill</th><th>Date</th><th>Delivery</th><th>Total</th><th>Advance</th><th>Credit</th><th>Status</th><th></th></tr>${bills.map(b => `<tr style="cursor:pointer" onclick="openOrderFromProfile('${b.id}')"><td>#${b.no}</td><td>${b.date}</td><td>${b.ddate||"-"}</td><td>${money(b.total)}</td><td>${money(b.advance||0)}</td><td>${money(b.credit||0)}</td><td>${statusLabel(b)}</td><td><button class="btn alt sm" onclick="event.stopPropagation();openOrderFromProfile('${b.id}')">View</button></td></tr>`).join("")}</table>` : "<p class='mut'>No bills yet.</p>"}
+    <p style="margin-top:10px"><button class="btn alt sm" onclick="document.getElementById('custProfileCard').style.display='none'">Close profile</button></p>`;
+  window.scrollTo(0,0);
+};
+
+/* ---------- billing ---------- */
+function itemRow(){ return `<div class="irow">
+  <div class="row"><div><label>Garment / item</label><select class="i_g">${GARMENTS().map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
+  <div><label>Fabric rack code (type to search, or select)</label><input class="i_rack" list="rackList" autocomplete="off" placeholder="R1A / OLD / blank"><datalist id="rackList2"></datalist></div>
+  <div style="flex:.4"><label>&nbsp;</label><button class="btn alt sm i_del" type="button">✕ Remove</button></div></div>
+  <div class="row"><div><label>Quantity</label><input class="i_q" type="number" min="1" step="1" value="1"></div>
+  <div><label>Metres (per item)</label><input class="i_m" type="number" step="0.1" value="0"></div>
+  <div><label>Rate ₹/metre (selling price)</label><input class="i_rate" type="number" value="0"></div>
+  <div><label>Stitching ₹ (per item)</label><input class="i_st" type="number" value="0"></div>
+  <div><label>Amount ₹</label><input class="i_amt" type="number" value="0"></div></div>
+  <div class="row"><div><label><input type="checkbox" class="i_fo" style="width:auto;margin-top:0"> Fabric only (no stitching)</label></div><div><label><input type="checkbox" class="i_so" style="width:auto;margin-top:0"> Stitching only (customer's own fabric)</label></div></div>
+</div>`; }
+function itemMode(r){ const fo = r.querySelector(".i_fo"), so = r.querySelector(".i_so"); if (fo && fo.checked) return "fabric"; if (so && so.checked) return "stitch"; return "normal"; }
+function calcRowAmt(r){
+  const q = Math.max(1, +r.querySelector(".i_q").value||1), m = +r.querySelector(".i_m").value||0, rate = +r.querySelector(".i_rate").value||0;
+  let st = +r.querySelector(".i_st").value||0; const mode = itemMode(r);
+  if (mode === "fabric") st = 0;
+  const amt = mode === "stitch" ? q*st : q*(m*rate + st);
+  r.querySelector(".i_amt").value = Math.round(amt*100)/100;
+}
+function applyItemMode(r){
+  const mode = itemMode(r); const prev = r.dataset.mode || "normal"; const g = r.querySelector(".i_g").value;
+  const stInp = r.querySelector(".i_st"), mInp = r.querySelector(".i_m"), rateInp = r.querySelector(".i_rate"), rackInp = r.querySelector(".i_rack");
+  if (mode === "fabric") { stInp.value = 0; stInp.disabled = true; mInp.disabled = false; rateInp.disabled = false; rackInp.disabled = false; }
+  else if (mode === "stitch") { stInp.disabled = false; if (!(+stInp.value > 0)) stInp.value = (S.settings.stitch||{})[g] || 0; rackInp.value = ""; mInp.value = 0; rackInp.disabled = true; mInp.disabled = true; rateInp.disabled = true; }
+  else { stInp.disabled = false; if (prev === "fabric" && !(+stInp.value > 0)) stInp.value = (S.settings.stitch||{})[g] || 0; mInp.disabled = false; rateInp.disabled = false; rackInp.disabled = false; }
+  r.dataset.mode = mode;
+  calcRowAmt(r); calcTotals(); syncMeasEditors();
+}
+function wireItem(r){
+  const g = () => r.querySelector(".i_g").value;
+  const upd = () => { calcRowAmt(r); calcTotals(); };
+  r.dataset.mode = "normal";
+  r.querySelector(".i_g").onchange = () => { r.querySelector(".i_st").value = (S.settings.stitch||{})[g()] || 0;
+    if (itemMode(r) !== "stitch") r.querySelector(".i_m").value = (S.settings.metresPerItem||{})[g()] || 0;
+    upd(); syncMeasEditors(); };
+  r.querySelector(".i_rack").addEventListener("change", () => { const code = r.querySelector(".i_rack").value.trim().toUpperCase(); r.querySelector(".i_rack").value = code; const rk = rack(code); if (rk) r.querySelector(".i_rate").value = rk.sell; if (code === "OLD") r.querySelector(".i_rate").value = 0; upd(); });
+  r.querySelector(".i_fo").onchange = () => { if (r.querySelector(".i_fo").checked) r.querySelector(".i_so").checked = false; applyItemMode(r); };
+  r.querySelector(".i_so").onchange = () => { if (r.querySelector(".i_so").checked) r.querySelector(".i_fo").checked = false; applyItemMode(r); };
+  ["i_q","i_m","i_rate","i_st","i_amt"].forEach(cl => r.querySelector("."+cl).oninput = upd);
+  r.querySelector(".i_del").onclick = () => { r.remove(); calcTotals(); syncMeasEditors(); };
+  r.querySelector(".i_st").value = (S.settings.stitch||{})[g()] || 0;
+  const mp0 = (S.settings.metresPerItem||{})[g()] || 0; if (mp0 && !(+r.querySelector(".i_m").value > 0)) r.querySelector(".i_m").value = mp0;
+}
+function refreshRackLists(){
+  const opts = `<option value="OLD">OLD (old stock — type rate)</option>` + S.racks.map(r => `<option value="${esc(r.code)}">${esc(r.code)} — ${esc(r.category)} (${money(r.sell)}/m, bal ${rackBalance(r.code)}m)</option>`).join("");
+  const rl = $("rackList"); if (rl) rl.innerHTML = S.racks.map(r => `<option value="${esc(r.code)}">${esc(r.category)}</option>`).join("") + `<option value="OLD">Old stock</option>`;
+  document.querySelectorAll(".i_rack").forEach(inp => { const dl = inp.nextElementSibling; if (dl) dl.innerHTML = opts; });
+}
+function addItemRow(){ $("items").insertAdjacentHTML("beforeend", itemRow()); wireItem($("items").lastElementChild); refreshRackLists(); }
+$("addItem").onclick = () => { addItemRow(); syncMeasEditors(); };
+function readItems(){ return [...document.querySelectorAll(".irow")].map(r => { const mode = itemMode(r); const fo = mode === "fabric"; const so = mode === "stitch"; return { garment:r.querySelector(".i_g").value, rack: so ? "" : r.querySelector(".i_rack").value.trim().toUpperCase(), qty:Math.max(1, +r.querySelector(".i_q").value||1), fabricOnly:fo, stitchOnly:so, meters: so ? 0 : (+r.querySelector(".i_m").value||0), rate: so ? 0 : (+r.querySelector(".i_rate").value||0), stitching: fo ? 0 : (+r.querySelector(".i_st").value||0), amount:+r.querySelector(".i_amt").value||0 }; }).filter(i => i.amount>0 || i.meters>0); }
+function currentCust(){ return findCust($("b_name").value, $("b_phone").value); }
+
+/* measurement editors on the billing page */
+let measSnapshot = {}; let measCustKey = null;
+function snapshotMeas(){ document.querySelectorAll(".medit").forEach(ed => { const g = ed.dataset.g; const fields = {}; ed.querySelectorAll(".mf").forEach(inp => fields[inp.dataset.f] = inp.value); measSnapshot[g] = { fields, note: ed.querySelector(".mnote").value }; }); }
+function measEditor(g, data){
+  const fields = FIELDS()[g] || [];
+  const vals = (data && data.fields) || {};
+  return `<div class="mrow medit" data-g="${esc(g)}"><b>${esc(g)}</b>
+    ${fields.length ? `<div class="mgrid">${fields.map(f => `<div><label>${esc(f)}</label><input class="mf" data-f="${esc(f)}" value="${esc(vals[f]||"")}"></div>`).join("")}</div>` : `<label>Measurements (free text)</label><input class="mf" data-f="Details" value="${esc(vals["Details"]||"")}">`}
+    <label>Pattern note (what is different in this one)</label><input class="mnote" value="${esc((data && data.note) || "")}" placeholder="e.g. slim fit, extra pocket, loose cuff…">
+  </div>`;
+}
+function syncMeasEditors(){
+  const c = currentCust();
+  const measKey = c ? ("id:" + c.id) : "none";
+  if (measKey !== measCustKey) { measSnapshot = {}; measCustKey = measKey; } else { snapshotMeas(); }
+  const garments = [...new Set([...document.querySelectorAll(".irow")].filter(r => itemMode(r) !== "fabric").map(r => r.querySelector(".i_g").value))];
+  if (c) Object.keys(c.measurements||{}).forEach(g => { if (!garments.includes(g)) garments.push(g); });
+  if (!garments.length) { $("billMeas").innerHTML = "<p class='mut'>Measurement boxes appear for the garments in this bill.</p>"; return; }
+  $("billMeas").innerHTML = garments.map(g => measEditor(g, measSnapshot[g] || (c && c.measurements && c.measurements[g]) || null)).join("");
+}
+function readBillMeas(){ snapshotMeas(); return measSnapshot; }
+
+function showCustInfo(){
+  const byName = custByName($("b_name").value);
+  if (byName && $("b_phone").value.trim() !== byName.phone) $("b_phone").value = byName.phone;
+  const c = currentCust();
+  if (!c) { $("custInfo").innerHTML = ($("b_name").value || $("b_phone").value) ? "New customer — their details (address, DOB, weight, measurements) will be saved with this bill." : ""; syncMeasEditors(); return; }
+  if (document.activeElement !== $("b_addr") && !$("b_addr").value) $("b_addr").value = c.address||"";
+  if (document.activeElement !== $("b_dob") && !$("b_dob").value) $("b_dob").value = c.dob||"";
+  if (document.activeElement !== $("b_weight") && !$("b_weight").value) $("b_weight").value = c.weight||"";
+  if (document.activeElement !== $("b_ref") && !$("b_ref").value) $("b_ref").value = c.referredBy||"";
+  const bday = c.dob && c.dob.slice(5) === today().slice(5);
+  $("custInfo").innerHTML = `<b>Existing customer:</b> ${esc(c.name)} · ${S.bills.filter(b=>b.customerPhone===c.phone).length} past bill(s) · Pending balance: <b>${money(custCredit(c))}</b> · Points: <b>${pointsOf(c)}</b>${bday ? ' · <span class="pill">🎂 Birthday today — give the birthday discount?</span>' : ""}`;
+  syncMeasEditors();
+}
+function calcTotals(){
+  const items = readItems(); const sub = items.reduce((a,i)=>a+i.amount,0);
+  const disc = +$("b_disc").value||0;
+  const c = currentCust(); let ptsOff = 0;
+  if ($("b_usepoints").value === "yes" && c) ptsOff = Math.min(pointsOf(c) * (+S.settings.pointValue||1), Math.max(0, sub - disc));
+  const tot = Math.max(0, sub - disc - ptsOff);
+  const adv = Math.min(+$("b_adv").value||0, tot);
+  const cred = Math.max(0, tot - adv);
+  $("sumSub").textContent = money(sub); $("sumDisc").textContent = money(disc); $("sumPts").textContent = money(ptsOff);
+  $("sumTot").textContent = money(tot); $("sumAdv").textContent = money(adv); $("sumCred").textContent = money(cred);
+  return { sub, disc, ptsOff, tot, adv, cred };
+}
+["b_disc","b_adv"].forEach(id => $(id).addEventListener("input", calcTotals));
+$("b_usepoints").addEventListener("change", calcTotals);
+["b_name","b_phone"].forEach(id => $(id).addEventListener("input", () => { showCustInfo(); calcTotals(); }));
+
+let lastBill = null;
+let editingBillId = null, editingPointsRestored = 0;
+function setEditNotice(){ const n = $("editNotice"); if (!n) return; if (editingBillId) { const b = S.bills.find(x => x.id === editingBillId); n.style.display = "block"; n.innerHTML = `<b>Editing bill #${b ? b.no : ""}</b> — changes will update this same bill. <button class="btn alt sm" type="button" onclick="cancelEditBill()">Cancel editing</button>`; $("saveBill").textContent = "Update Bill"; } else { n.style.display = "none"; n.innerHTML = ""; $("saveBill").textContent = "Save Bill"; } }
+window.cancelEditBill = () => { if (editingPointsRestored) { const c = currentCust(); if (c) c.points = Math.max(0, pointsOf(c) - editingPointsRestored); editingPointsRestored = 0; } editingBillId = null; resetBillForm(); $("billMsg").textContent = "Editing cancelled."; };
+window.editBill = id => {
+  const bill = S.bills.find(x => x.id === id); if (!bill) return;
+  if (editingBillId) cancelEditBill(); /* another edit is in progress: finish it exactly like Cancel editing (its temporarily-restored points are handed back once and the edit state cleared) before starting this edit, so the restore record is never overwritten and points cannot leak */
+  editingBillId = id;
+  const c = custByPhone(bill.customerPhone);
+  if (bill.pointsUsed && c) { c.points = pointsOf(c) + bill.pointsUsed; editingPointsRestored = bill.pointsUsed; } else editingPointsRestored = 0;
+  $("b_name").value = bill.customerName; $("b_phone").value = bill.customerPhone;
+  if (c) { $("b_addr").value = c.address||""; $("b_dob").value = c.dob||""; $("b_weight").value = c.weight||""; $("b_ref").value = c.referredBy||""; }
+  $("b_date").value = bill.date; $("b_ddate").value = bill.ddate||"";
+  $("b_disc").value = bill.discount||0; $("b_adv").value = bill.advance||0; $("b_mode").value = bill.mode||"Cash";
+  $("b_usepoints").value = bill.pointsUsed ? "yes" : "no";
+  $("items").innerHTML = "";
+  (bill.items||[]).forEach(it => { addItemRow(); const r = $("items").lastElementChild;
+    r.querySelector(".i_g").value = it.garment; r.querySelector(".i_rack").value = it.rack||"";
+    r.querySelector(".i_q").value = it.qty||1; r.querySelector(".i_m").value = it.meters||0;
+    r.querySelector(".i_rate").value = it.rate||0;
+    r.querySelector(".i_st").value = it.fabricOnly ? 0 : (it.stitching||0);
+    r.querySelector(".i_fo").checked = !!it.fabricOnly; r.querySelector(".i_so").checked = !!it.stitchOnly && !it.fabricOnly;
+    applyItemMode(r);
+    r.querySelector(".i_amt").value = it.amount||0; });
+  measSnapshot = JSON.parse(JSON.stringify(bill.measSnapshot||{})); measCustKey = c ? ("id:" + c.id) : "none";
+  document.querySelector('nav button[data-tab="billing"]').click();
+  showCustInfo(); syncMeasEditors(); calcTotals(); setEditNotice();
+  $("billMsg").textContent = "Editing bill #" + bill.no + " — change anything and tap Update Bill.";
+  window.scrollTo(0,0);
+};
+function resetBillForm(){
+  ["b_name","b_phone","b_addr","b_dob","b_weight","b_ref"].forEach(i => $(i).value = "");
+  $("b_disc").value = 0; $("b_adv").value = 0; $("b_usepoints").value = "no";
+  $("b_date").value = today(); $("b_ddate").value = "";
+  $("items").innerHTML = ""; measSnapshot = {}; measCustKey = null;
+  $("custInfo").innerHTML = ""; setEditNotice(); calcTotals(); syncMeasEditors();
+}
+$("saveBill").onclick = () => {
+  const name = $("b_name").value.trim().toUpperCase(), phone = $("b_phone").value.trim();
+  if (!name || !phone) { $("billMsg").textContent = "Customer name and phone are needed."; return; }
+  const items = readItems(); if (!items.length) { $("billMsg").textContent = "Add at least one item."; return; }
+  const refName = $("b_ref").value.trim();
+  if (refName) {
+    const refC = findCust(refName, refName);
+    if (!refC) { $("billMsg").textContent = "Referred by must be an existing customer — '" + refName + "' was not found."; return; }
+    if (refC.phone === phone) { $("billMsg").textContent = "Referred by cannot be the customer themselves."; return; }
+  }
+  const t = calcTotals();
+  if ((+$("b_adv").value||0) > t.tot) { $("billMsg").textContent = "Advance cannot be more than the bill total " + money(t.tot) + "."; return; }
+  /* stock check: this bill must not push any real rack below zero. When editing, the old version of
+     this same bill gives its metres back first, so they do not count against the new save. */
+  const needByRack = {};
+  items.forEach(it => { const code = (it.rack || "").trim(); if (code && code !== "OLD") needByRack[code] = (needByRack[code] || 0) + (+it.meters || 0) * (+it.qty || 1); });
+  const oldBillForStock = editingBillId ? S.bills.find(x => x.id === editingBillId) : null;
+  for (const code of Object.keys(needByRack)) {
+    let avail = rackBalance(code);
+    if (oldBillForStock) (oldBillForStock.items || []).forEach(it => { if ((it.rack || "") === code) avail += (+it.meters || 0) * (+it.qty || 1); });
+    avail = Math.round(avail * 100) / 100;
+    const needM = Math.round(needByRack[code] * 100) / 100;
+    if (needM > avail) { $("billMsg").textContent = "Not enough stock in " + code + " — available " + avail + " m, this bill needs " + needM + " m. Bill not saved."; return; }
+  }
+  if (t.sub > 0 && t.disc/t.sub*100 > (+S.settings.discountLimitPct||20)) {
+    const pin = prompt("Discount is above the " + S.settings.discountLimitPct + "% limit. Enter owner PIN:");
+    if (pin !== String(S.settings.pin)) { $("billMsg").textContent = "Discount not approved — bill not saved."; return; }
+  }
+  let c = custByPhone(phone);
+  if (!c) { c = { id: uid(), name, phone, address:"", dob:"", weight:"", referredBy:"", measurements:{}, points:0, referralCredited:false }; S.customers.push(c); }
+  c.name = name;
+  if ($("b_addr").value.trim()) c.address = $("b_addr").value.trim();
+  if ($("b_dob").value) c.dob = $("b_dob").value;
+  if ($("b_weight").value) c.weight = $("b_weight").value;
+  if ($("b_ref").value.trim()) c.referredBy = $("b_ref").value.trim();
+  const meas = readBillMeas();
+  Object.keys(meas).forEach(g => { const has = Object.values(meas[g].fields||{}).some(v => v) || meas[g].note; if (has) { c.measurements = c.measurements || {}; c.measurements[g] = meas[g]; } });
+  const ptsUsed = (+S.settings.pointValue||1) > 0 ? Math.round(t.ptsOff / (+S.settings.pointValue||1)) : 0;
+  if (ptsUsed > 0) c.points = Math.max(0, pointsOf(c) - ptsUsed);
+  const wasEditing = !!editingBillId;
+  let bill;
+  if (wasEditing) {
+    bill = S.bills.find(x => x.id === editingBillId);
+    if (!bill) { $("billMsg").textContent = "That bill could not be found."; return; }
+    Object.assign(bill, { date: $("b_date").value || bill.date, ddate: $("b_ddate").value || "", customerName: name, customerPhone: phone,
+      items, subtotal: t.sub, discount: t.disc, pointsUsed: ptsUsed, pointsOff: t.ptsOff, total: t.tot, advance: t.adv, credit: t.cred,
+      mode: $("b_mode").value, measSnapshot: JSON.parse(JSON.stringify(meas)) });
+    editingBillId = null; editingPointsRestored = 0;
+  } else {
+    S.billSeq += 1;
+    bill = { id: uid(), no: nextBillNo($("b_date").value || today()), date: $("b_date").value || today(), ddate: $("b_ddate").value || "", customerName: name, customerPhone: phone,
+      items, subtotal: t.sub, discount: t.disc, pointsUsed: ptsUsed, pointsOff: t.ptsOff, total: t.tot, advance: t.adv, credit: t.cred,
+      mode: $("b_mode").value, measSnapshot: JSON.parse(JSON.stringify(meas)) };
+    S.bills.push(bill);
+  }
+  bill.status = statusLabel(bill);
+  lastBill = bill;
+  maybeCreditReferral(bill);
+  save();
+  const savedMsg = "Bill #" + bill.no + (wasEditing ? " updated" : " saved") + " — total " + money(bill.total) + ", credit " + money(bill.credit) + ". Form is ready for the next bill. Use Print for bill + parchis.";
+  const notifyMsg = bill.credit <= 0 ? fillTpl(S.settings.fullPaymentMsg, name, bill.no) : fillTpl(S.settings.billGeneratedMsg, name, bill.no);
+  resetBillForm(); renderAll();
+  $("billMsg").textContent = savedMsg;
+  showNotify(notifyMsg, phone);
+};
+$("printLast").onclick = () => { if (lastBill) printBill(lastBill); else $("billMsg").textContent = "Save a bill first."; };
+$("printLastBillOnly").onclick = () => { if (lastBill) printBill(lastBill, true); else $("billMsg").textContent = "Save a bill first."; };
+window.printBillOnly = id => { const b = S.bills.find(x => x.id === id); if (b) printBill(b, true); };
+
+/* ---------- print: Ronak bill-book bill + job-card parchi ---------- */
+function printBill(bill, billOnly){
+  const st = S.settings;
+  const rackCat = code => { if (!code) return ""; if (code === "OLD") return "Old stock"; const r = S.racks.find(x => x.code === code); return r ? (r.category || "") : ""; };
+  const rows = bill.items.map((i,ix) => {
+    const q = i.qty || 1;
+    let part = `${esc(i.garment)} × ${q}`;
+    if (i.fabricOnly) part += " (fabric only)";
+    if (i.stitchOnly) part += " (Only stitching)";
+    if (i.rack) part += ` — fabric ${esc(i.rack)}${rackCat(i.rack) ? " " + esc(rackCat(i.rack)) : ""}${i.meters ? ` (${i.meters} m × ${q})` : ""}`;
+    else if (i.meters) part += ` (${i.meters} m × ${q})`;
+    const per = q ? (i.amount || 0) / q : (i.amount || 0);
+    return `<tr><td>${ix+1}</td><td>${part}</td><td>${money(per)}</td><td>${money(i.amount)}</td></tr>`;
+  }).join("");
+  const fillerN = Math.min(3, Math.max(0, 5 - bill.items.length));
+  let filler = "";
+  for (let k = 0; k < fillerN; k++) filler += `<tr class="fill"><td>&nbsp;</td><td></td><td></td><td></td></tr>`;
+  const totRow = (label, valHtml, bold) => `<tr class="trow2"><td colspan="2" style="border:0"></td><td>${bold ? "<b>" : ""}${label}${bold ? "</b>" : ""}</td><td>${bold ? "<b>" : ""}${valHtml}${bold ? "</b>" : ""}</td></tr>`;
+  const nmParts = (st.shopName || "").trim().split(/\s+/);
+  const nmBig = (nmParts[0] || "").toUpperCase();
+  const nmSmall = nmParts.slice(1).join(" ").toUpperCase();
+  const billHtml = `<div class="pbill">
+    <div class="bhead"><div class="bl"><div class="nm">${esc(nmBig)}</div>${nmSmall ? `<div class="ns">${esc(nmSmall)}</div>` : ""}<div class="ph">Mo : ${esc(st.phones)}</div></div>
+    <div class="bm">• SUTING<br>• SHIRTING<br>• ETHNICWEAR<br>• TAILORING</div>
+    <div class="br"><div class="ad">${esc(st.address)}</div>
+    <div class="brow"><span>BILL No. <b>${bill.no}</b></span><span>Date <b>${bill.date}</b></span></div>
+    <div class="brow"><span>Delivery Date :</span><span><b>${bill.ddate || "-"}</b></span></div></div></div>
+    <div class="bname"><div class="nbox" style="flex:2">Name : <b>${esc(bill.customerName)}</b></div><div class="nbox" style="flex:1">Mo. No. : <b>${esc(bill.customerPhone)}</b></div></div>
+    <table class="bitems"><tr><th style="width:8%">Sr. No.</th><th>PARTICULAR</th><th style="width:16%">RATE</th><th style="width:20%">AMOUNT</th></tr>${rows}${filler}
+    ${bill.discount ? totRow("DISCOUNT", "− " + money(bill.discount), false) : ""}
+    ${bill.pointsOff ? totRow("DISCOUNT GIVEN BY REFERRAL", "− " + money(bill.pointsOff), false) : ""}
+    ${totRow("TOTAL", money(bill.total), true)}
+    ${totRow("ADVANCE", money(bill.advance || 0), false)}
+    ${totRow("CREDIT", money(bill.credit || 0), false)}</table>
+    <div class="bfoot"><div class="rules">${esc(st.rules)}</div><div class="for">For, ${esc(st.shopName)}</div></div></div>`;
+  const meas = bill.measSnapshot || {};
+  const cust = S.customers.find(c => c.phone === bill.customerPhone) || null;
+  const measHas = mm => !!mm && (Object.values(mm.fields || {}).some(v => v !== "" && v != null) || !!(mm.note && String(mm.note).trim() !== ""));
+  const measFor = g => { const sm = meas[g]; if (measHas(sm)) return sm; const pm = cust && cust.measurements ? cust.measurements[g] : null; return pm || null; };
+  const workersFor = g => { const names = []; S.workGiven.filter(j => String(j.billNo) === String(bill.no) && j.garment === g).forEach(j => { const w = S.workers.find(x => x.id === j.workerId); const n = w ? w.name : ""; if (n && !names.includes(n)) names.push(n); }); return names.join(", "); };
+  const card = i => {
+    if (i.fabricOnly) return "";
+    const q = i.qty || 1;
+    const m = measFor(i.garment);
+    const mrows = m ? Object.entries(m.fields || {}).filter(([k,v]) => v !== "" && v != null).map(([k,v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("") : "";
+    const note = m && m.note ? esc(m.note) : "";
+    const fabric = i.rack ? (rackCat(i.rack) || "—") : "Customer fabric";
+    const code = i.rack ? i.rack : "—";
+    const totM = i.meters ? (Math.round(i.meters * q * 100) / 100) : null;
+    let prows = "";
+    for (let k = 1; k <= q; k++) prows += `<tr><td>${k}</td><td>1</td><td>${note}</td><td>${esc(fabric)}</td><td>${i.meters || "—"}</td><td>${esc(code)}</td></tr>`;
+    return `<div class="pjob"><div class="jt">${esc(i.garment.toUpperCase())} — PARCHI</div>
+    <table class="jhead"><tr><td class="lbl">Parchi No.</td><td>${bill.no}</td><td class="lbl">Date</td><td>${bill.date}</td><td class="lbl">Delivery Date</td><td>${bill.ddate || "-"}</td></tr>
+    <tr><td class="lbl">Client Name</td><td colspan="3">${esc(bill.customerName)}</td><td class="lbl">Master</td><td>${esc(workersFor(i.garment))}</td></tr>
+    <tr><td class="lbl">Qty</td><td>${q}</td><td class="lbl">Fabric Qty</td><td colspan="3">${i.meters ? `${i.meters} m per piece (Total ${totM} m)` : "—"}</td></tr></table>
+    <div class="jbody"><div class="jleft"><table>${mrows || `<tr><td>Measurements</td><td>—</td></tr>`}</table><div class="jnote">Styles / Pattern note : ${note || "—"}</div></div>
+    <div class="jright"><table><tr><th>Sr. No.</th><th>Qty</th><th>Styles</th><th>Fabric</th><th>Fabric Qty</th><th>Code</th></tr>${prows}</table></div></div></div>`;
+  };
+  const cards = bill.items.map(card).join("");
+  $("printArea").innerHTML = billOnly ? billHtml : billHtml + cards;
+  window.print();
+}
+window.reprint = id => { const b = S.bills.find(x => x.id === id); if (b) printBill(b); };
+
+
+/* ---------- orders ---------- */
+$("o_filter").addEventListener("change", renderOrders);
+$("o_search").addEventListener("input", renderOrders);
+function workersForBill(billNo){ const names = []; S.workGiven.filter(j => String(j.billNo) === String(billNo)).forEach(j => { const w = S.workers.find(x => x.id === j.workerId); const n = w ? w.name : "Worker"; if (!names.includes(n)) names.push(n); }); return names; }
+function itemReady(bill, it){ if (it.fabricOnly) return "Fabric only — no stitching"; const jobs = S.workGiven.filter(j => String(j.billNo) === String(bill.no) && j.garment === it.garment); if (!jobs.length) return "Not assigned"; return jobs.every(j => j.status === "Completed") ? "Ready" : "In progress"; }
+function billWorkComplete(b){
+  const need = {};
+  (b.items || []).forEach(it => { if (!it.fabricOnly) need[it.garment] = (need[it.garment] || 0) + (+it.qty || 1); });
+  if (!Object.keys(need).length) return true; /* pure fabric sale: there is no stitching work to complete, so the bill is complete and can be delivered */
+  const jobs = S.workGiven.filter(j => String(j.billNo) === String(b.no));
+  if (!jobs.length) return false;
+  if (!jobs.every(j => j.status === "Completed")) return false;
+  return Object.keys(need).every(g => countedAssignedQty(b.no, g) >= need[g]);
+}
+function deliveryStatus(b){
+  if (b.delivered) return "DELIVERED";
+  if (billWorkComplete(b)) return "READY FOR DELIVERY";
+  if (b.ddate && today() > b.ddate) return "DELAYED";
+  return "WORK IN PROGRESS";
+}
+let openOrderId = null;
+window.toggleDelivered = id => { const b = S.bills.find(x => x.id === id); if (!b) return;
+  if (!b.delivered && deliveryStatus(b) !== "READY FOR DELIVERY") { alert("Complete all work for this bill before marking it delivered."); return; }
+  b.delivered = !b.delivered; save(); renderAll(); if (openOrderId === id) openOrder(id); };
+window.closeOrderDetail = () => { openOrderId = null; $("orderDetailCard").style.display = "none"; };
+function renderOrders(){
+  const f = $("o_filter").value;
+  const q = ($("o_search").value || "").trim().toLowerCase();
+  let list = [...S.bills].sort((a,b) => { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return String(b.no).localeCompare(String(a.no), undefined, { numeric: true }); });
+  if (f !== "all") list = list.filter(b => statusKey(b) === f);
+  if (q) list = list.filter(b => String(b.no).toLowerCase().includes(q) || String(b.customerName || "").toLowerCase().includes(q) || String(b.customerPhone || "").toLowerCase().includes(q));
+  $("ordersList").innerHTML = list.length ? `<table><tr><th>Bill no.</th><th>Customer</th><th>Date</th><th>Delivery Date</th><th>Total Amt</th><th>Advance Amt</th><th>Pending Amt</th><th>Payment Status</th><th>Delivery Status</th><th>Delivered</th><th>Receive payment</th><th></th></tr>${list.map(b => `<tr style="cursor:pointer" onclick="orderRowClick(event,'${b.id}')"><td>#${b.no}</td><td>${esc(b.customerName)}</td><td>${b.date}</td><td>${b.ddate||"-"}</td><td>${money(b.total)}</td><td>${money(b.advance||0)}</td><td>${money(b.credit||0)}</td><td>${statusLabel(b)}</td><td><b>${deliveryStatus(b)}</b></td><td><button class="btn alt sm" onclick="event.stopPropagation();toggleDelivered('${b.id}')">${b.delivered ? "Delivered ✓ (tap to undo)" : "Mark delivered"}</button></td><td>${(b.credit||0) > 0 ? `<input type="number" id="rp_${b.id}" placeholder="₹ amount" style="width:110px" onclick="event.stopPropagation()"> <button class="btn sm" onclick="receivePayment('${b.id}')">Receive</button>` : "—"}</td><td><button class="btn alt sm" onclick="event.stopPropagation();editBill('${b.id}')">Edit</button> <button class="btn alt sm" onclick="event.stopPropagation();reprint('${b.id}')">Print</button></td></tr>`).join("")}</table>` : "<p class='mut'>No orders in this category yet.</p>";
+}
+window.orderRowClick = (ev, id) => { if (ev.target.closest("input,button,a,select")) return; openOrder(id); };
+window.openOrderFromProfile = id => {
+  const btn = document.querySelector('nav button[data-tab="orders"]'); if (btn) btn.click();
+  openOrder(id);
+};
+window.openOrder = id => {
+  const b = S.bills.find(x => x.id === id); if (!b) return;
+  openOrderId = id;
+  const wk = workersForBill(b.no);
+  $("orderDetailCard").style.display = "block";
+  $("orderDetail").innerHTML = `<h2>Order — Bill #${b.no}</h2>
+    <p><b>${esc(b.customerName)}</b> · 📞 ${esc(b.customerPhone)}<br>Date: ${b.date} · Delivery date: ${b.ddate||"-"} · Bill no.: #${b.no}<br>
+    Worker(s): <b>${wk.length ? wk.join(", ") : "Not assigned yet"}</b></p>
+    ${b.items && b.items.length ? `<table><tr><th>Item (style)</th><th>Qty</th><th>Fabric (rack)</th><th>Ready?</th><th>Amount</th></tr>${b.items.map(it => `<tr><td>${esc(it.garment)}${it.fabricOnly ? " (fabric only)" : ""}</td><td>${it.qty||1}</td><td>${esc(it.rack||"—")}</td><td>${itemReady(b, it)}</td><td>${money(it.amount)}</td></tr>`).join("")}</table>` : "<p class='mut'>No items.</p>"}
+    <p style="margin-top:8px">Total: <b>${money(b.total)}</b> · Advance: ${money(b.advance||0)} · Pending: <b>${money(b.credit||0)}</b> · Payment Status: <b>${statusLabel(b)}</b> · Delivery Status: <b>${deliveryStatus(b)}</b></p>
+    <p><button class="btn alt sm" onclick="toggleDelivered('${b.id}')">${b.delivered ? "Delivered ✓ (tap to undo)" : "Mark delivered"}</button> <button class="btn alt sm" onclick="editBill('${b.id}')">Edit bill</button> <button class="btn alt sm" onclick="reprint('${b.id}')">Print bill + parchis</button> <button class="btn alt sm" onclick="printBillOnly('${b.id}')">Print bill only (PDF)</button> <button class="btn alt sm" onclick="closeOrderDetail()">Close</button></p>`;
+  $("orderDetailCard").scrollIntoView({ behavior: "smooth" });
+};
+window.receivePayment = id => {
+  const b = S.bills.find(x => x.id === id); if (!b) return;
+  const inp = $("rp_" + id); const amt = inp ? (+inp.value||0) : 0;
+  if (amt <= 0) { alert("Type the payment amount first."); return; }
+  if (amt > (+b.credit||0)) { alert("Payment cannot be more than the pending balance " + money(b.credit||0) + "."); return; }
+  b.advance = Math.min((+b.advance||0) + amt, b.total);
+  b.credit = Math.max(0, b.total - b.advance);
+  b.status = statusLabel(b);
+  maybeCreditReferral(b);
+  save(); renderAll();
+  if (b.credit <= 0) showNotify(fillTpl(S.settings.fullPaymentMsg, b.customerName, b.no), b.customerPhone);
+};
+
+/* ---------- suppliers ---------- */
+$("saveSupp").onclick = () => { const name = $("s_name").value.trim().toUpperCase(); if (!name) { $("suppMsg").textContent = "Name needed."; return; }
+  const data = { name, phone: $("s_phone").value.trim(), address: $("s_addr").value.trim(), bank: $("s_bank").value.trim() };
+  const id = $("s_id").value; const ex = S.suppliers.find(x => x.id === id);
+  if (ex) Object.assign(ex, data); else S.suppliers.push({ id: uid(), ...data });
+  $("suppMsg").textContent = "Saved supplier " + name + "."; save(); renderAll(); };
+function takaRow(t){ t = t || {}; return `<div class="trow"><div class="row"><div><label>Material code (unique for this taka)</label><input class="t_code" value="${esc(t.code||"")}"></div><div><label>Metres in this taka</label><input class="t_m" type="number" value="${t.meters||""}"></div><div><label>Buying price per meter ₹</label><input class="t_price" type="number" value="${t.buyPrice||""}"></div></div></div>`; }
+$("addTaka").onclick = () => $("takas").insertAdjacentHTML("beforeend", takaRow());
+let sbImageData = "";
+$("sb_img").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const img = new Image();
+  img.onload = () => { const cv = document.createElement("canvas"); const sc = Math.min(1, 1000/img.width); cv.width = img.width*sc; cv.height = img.height*sc; cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); sbImageData = cv.toDataURL("image/jpeg", 0.65); URL.revokeObjectURL(img.src); };
+  img.src = URL.createObjectURL(f); });
+$("saveSuppBill").onclick = () => { const sid = $("sb_supp").value; if (!sid) { $("sbMsg").textContent = "Add a supplier first."; return; }
+  const takas = [...document.querySelectorAll(".trow")].map(r => ({ code: r.querySelector(".t_code").value.trim(), meters: +r.querySelector(".t_m").value||0, buyPrice: +r.querySelector(".t_price").value||0 })).filter(t => t.code);
+  const editId = $("sb_id").value; const ex = editId ? S.suppBills.find(x => x.id === editId) : null;
+  if (ex) { Object.assign(ex, { supplierId: sid, billNo: $("sb_no").value.trim(), date: $("sb_date").value || ex.date || today(), amount: +$("sb_amt").value||0, takas, image: sbImageData || ex.image || "" }); $("sbMsg").textContent = "Supplier bill updated."; }
+  else { S.suppBills.push({ id: uid(), supplierId: sid, billNo: $("sb_no").value.trim(), date: $("sb_date").value || today(), amount: +$("sb_amt").value||0, takas, image: sbImageData || "" }); $("sbMsg").textContent = "Supplier bill saved with " + takas.length + " taka code(s)."; }
+  sbImageData = ""; $("sb_img").value = ""; $("sb_id").value = ""; $("takas").innerHTML = takaRow();
+  save(); renderAll(); };
+window.viewSuppBill = id => { const b = S.suppBills.find(x => x.id === id); if (!b) return; const sup = suppById(b.supplierId);
+  $("suppHistory").innerHTML = `<h3>Supplier bill ${esc(b.billNo||"")} — ${sup ? esc(sup.name) : ""}</h3>
+    <p>Date: ${b.date} · Total: <b>${money(b.amount)}</b></p>
+    ${b.takas && b.takas.length ? `<table><tr><th>Material code</th><th>Metres</th><th>Buying price / meter</th></tr>${b.takas.map(t => `<tr><td>${esc(t.code)}</td><td>${t.meters||0}</td><td>${money(t.buyPrice||0)}</td></tr>`).join("")}</table>` : "<p class='mut'>No takas on this bill.</p>"}
+    ${b.image ? `<p><a href="${b.image}" target="_blank">View attached bill photo</a><br><img src="${b.image}" style="max-width:100%;border:1px solid #ddd0b8;border-radius:8px;margin-top:6px"></p>` : "<p class='mut'>No bill photo attached.</p>"}
+    <p><button class="btn alt sm" onclick="editSuppBill('${b.id}')">Edit this supplier bill</button></p>`;
+  $("suppHistory").scrollIntoView({ behavior: "smooth" }); };
+window.editSuppBill = id => { const b = S.suppBills.find(x => x.id === id); if (!b) return;
+  $("sb_id").value = b.id; $("sb_supp").value = b.supplierId; $("sb_no").value = b.billNo||""; $("sb_date").value = b.date||today(); $("sb_amt").value = b.amount||0;
+  $("takas").innerHTML = (b.takas && b.takas.length ? b.takas : [{}]).map(t => takaRow(t)).join("");
+  sbImageData = ""; $("sb_img").value = "";
+  $("sbMsg").textContent = "Editing supplier bill " + (b.billNo||"") + " — the attached photo is kept unless you choose a new one.";
+  window.scrollTo(0,0); };
+
+$("saveSuppPay").onclick = () => { const sid = $("sp_supp").value; const amt = +$("sp_amt").value||0; if (!sid || amt<=0) return;
+  const out = suppBalance(sid);
+  if (amt > out) { alert("Payment cannot be more than the pending balance " + money(Math.max(0, out)) + "."); return; }
+  S.suppPays.push({ id: uid(), supplierId: sid, amount: amt, date: $("sp_date").value || today(), method: $("sp_method").value }); save(); renderAll(); };
+function renderSuppliers(){
+  const opts = S.suppliers.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("sb_supp").innerHTML = opts; $("sp_supp").innerHTML = opts;
+  $("suppTable").innerHTML = S.suppliers.length ? `<table><tr><th>Supplier</th><th>Phone</th><th>Bank</th><th>Total billed</th><th>Paid</th><th>Pending balance</th><th></th></tr>${S.suppliers.map(x => { const billed = S.suppBills.filter(b=>b.supplierId===x.id).reduce((a,b)=>a+b.amount,0); const paid = S.suppPays.filter(pp=>pp.supplierId===x.id).reduce((a,pp)=>a+pp.amount,0); return `<tr><td>${esc(x.name)}</td><td>${esc(x.phone||"")}</td><td>${esc(x.bank||"")}</td><td>${money(billed)}</td><td>${money(paid)}</td><td><b>${money(billed-paid)}</b></td><td><button class="btn alt sm" onclick="suppHist('${x.id}')">History</button></td></tr>`; }).join("")}</table>` : "<p class='mut'>No suppliers yet.</p>";
+  $("matCodes").innerHTML = Object.keys(takaIndex()).map(code => `<option value="${esc(code)}">`).join("");
+}
+window.suppHist = id => { const sup = suppById(id); if (!sup) return;
+  const bills = S.suppBills.filter(b => b.supplierId === id).slice().sort((x,y) => x.date < y.date ? -1 : 1);
+  const pays = S.suppPays.filter(pp => pp.supplierId === id).slice().sort((x,y) => x.date < y.date ? -1 : 1);
+  const totBills = bills.reduce((a,b) => a + b.amount, 0);
+  const totPays = pays.reduce((a,pp) => a + pp.amount, 0);
+  const billsTbl = bills.length ? `<table><tr><th>Date</th><th>Bill No.</th><th>Amount</th></tr>${bills.map(b => `<tr><td>${b.date}</td><td><a href="javascript:void(0)" onclick="viewSuppBill('${b.id}')" title="Tap to view / edit this bill">${esc(b.billNo || "—")}</a>${b.image ? " 📷" : ""}</td><td>${money(b.amount)}</td></tr>`).join("")}<tr><td colspan="2"><b>Total</b></td><td><b>${money(totBills)}</b></td></tr></table>` : "<p class='mut'>No bills yet.</p>";
+  const paysTbl = pays.length ? `<table><tr><th>Date</th><th>Method</th><th>Amount</th></tr>${pays.map(pp => `<tr><td>${pp.date}</td><td>${esc(pp.method || "")}</td><td>${money(pp.amount)}</td></tr>`).join("")}<tr><td colspan="2"><b>Total</b></td><td><b>${money(totPays)}</b></td></tr></table>` : "<p class='mut'>No payments yet.</p>";
+  $("suppHistory").innerHTML = `<h3>${esc(sup.name)} — transaction history</h3>
+    <div class="row" style="flex-wrap:wrap;align-items:flex-start"><div style="min-width:260px"><h3>Bills</h3>${billsTbl}</div><div style="min-width:260px"><h3>Payments Done</h3>${paysTbl}</div></div>
+    <p class="big" style="margin-top:10px">TOTAL OUTSTANDING ${money(totBills - totPays)}</p>`;
+};
+
+/* ---------- stock ---------- */
+$("saveRack").onclick = () => { let code = $("r_code").value.trim().toUpperCase(); if (!code) return;
+  const editCode = $("r_editcode").value;
+  let note = "";
+  if (editCode && code !== editCode) {
+    const inUse = S.stockIn.some(x => x.rack === editCode) || S.bills.some(b => (b.items || []).some(i => i.rack === editCode));
+    if (inUse) { note = "Rack code " + editCode + " is already in use, so its code was NOT changed — only the category and prices were updated."; code = editCode; $("r_code").value = editCode; }
+  }
+  const data = { code, category: $("r_cat").value.trim(), buy: +$("r_buy").value||0, sell: +$("r_sell").value||0 };
+  const ex = rack(code); if (ex) Object.assign(ex, data); else S.racks.push(data);
+  $("r_editcode").value = "";
+  $("rackMsg").textContent = note || ("Saved rack " + code + ".");
+  save(); renderAll();
+  $("rackMsg").textContent = note || ("Saved rack " + code + ".");
+};
+window.editRack = code => { const r = rack(code); if (!r) return;
+  $("r_editcode").value = r.code; $("r_code").value = r.code; $("r_cat").value = r.category || ""; $("r_buy").value = r.buy || 0; $("r_sell").value = r.sell || 0;
+  $("rackMsg").textContent = "Editing rack " + r.code + " — change the details and tap Save Rack.";
+  window.scrollTo(0,0); };
+$("si_code").addEventListener("change", () => { const rec = takaIndex()[$("si_code").value.trim()]; if (!rec) return;
+  const s = suppById(rec.supplierId); if (s) $("si_supp").value = s.name; $("si_billno").value = rec.billNo || ""; });
+$("saveStockIn").onclick = () => { const r = $("si_rack").value.trim().toUpperCase(); const mtrs = +$("si_m").value||0; if (!r || mtrs<=0) return;
+  const data = { rack: r, meters: mtrs, date: $("si_date").value || today(), supplier: $("si_supp").value.trim(), billNo: $("si_billno").value.trim(), matCode: $("si_code").value.trim() };
+  const ex = $("si_id").value ? S.stockIn.find(x => x.id === $("si_id").value) : null;
+  if (ex) Object.assign(ex, data); else S.stockIn.push({ id: uid(), ...data });
+  $("si_id").value = ""; save(); renderAll(); };
+window.editStockIn = id => { const x = S.stockIn.find(v => v.id === id); if (!x) return;
+  $("si_id").value = x.id; $("si_rack").value = x.rack; $("si_m").value = x.meters; $("si_date").value = x.date||today();
+  $("si_supp").value = x.supplier||""; $("si_billno").value = x.billNo||""; $("si_code").value = x.matCode||"";
+  window.scrollTo(0,0); };
+function rackRowHtml(r, inPopup){ const staff = (typeof CUR !== "undefined" && CUR && CUR.role !== "owner"); return `<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.category)}</td><td>${staff ? "—" : money(r.buy)}</td><td>${money(r.sell)}</td><td>${rackBalance(r.code)}</td><td>${S.bills.reduce((a,b)=>a+b.items.filter(i=>i.rack===r.code).reduce((x,i)=>x+(+i.meters||0)*(+i.qty||1),0),0)}</td><td>${staff ? "" : `<button class="btn alt sm" onclick="${inPopup ? "closeListPopup();" : ""}editRack('${r.code}')">Edit</button>`}</td></tr>`; }
+function stockInRowHtml(x, inPopup){ return `<tr><td>${x.date}</td><td>${esc(x.rack)}</td><td>${x.meters}</td><td>${esc(x.supplier||"")}</td><td>${esc(x.billNo||"")}</td><td>${esc(x.matCode||"")}</td><td><button class="btn alt sm" onclick="${inPopup ? "closeListPopup();" : ""}editStockIn('${x.id}')">Edit</button></td></tr>`; }
+function renderStock(){
+  $("rackTable").innerHTML = (S.racks.length ? `<table><tr><th>Code</th><th>Fabric</th><th>Buy ₹/m</th><th>Sell ₹/m</th><th>Balance (m)</th><th>Sold (m)</th><th></th></tr>${S.racks.slice(0,4).map(r => rackRowHtml(r, false)).join("")}</table>` : "<p class='mut'>No racks yet.</p>")
+    + (S.racks.length > 4 ? `<p style="margin-top:8px"><button class="btn alt sm" onclick="openListPopup('rack')">More — show all ${S.racks.length} racks</button></p>` : "");
+  const siList = [...S.stockIn].reverse();
+  $("stockInTable").innerHTML = (siList.length ? `<table><tr><th>Date</th><th>Rack</th><th>Metres in</th><th>Supplier</th><th>Bill no.</th><th>Material code</th><th></th></tr>${siList.slice(0,4).map(x => stockInRowHtml(x, false)).join("")}</table>` : "")
+    + (siList.length > 4 ? `<p style="margin-top:8px"><button class="btn alt sm" onclick="openListPopup('stockin')">More — show all ${siList.length} stock-in entries</button></p>` : "");
+  refreshRackLists();
+}
+let lpType = "";
+window.openListPopup = type => { lpType = type; $("lpTitle").textContent = type === "rack" ? "All Racks" : "All Stock In Entries"; $("lpSearch").value = ""; $("listPopup").style.display = "block"; renderListPopup(); };
+window.closeListPopup = () => { $("listPopup").style.display = "none"; };
+function renderListPopup(){
+  if (!$("lpBody")) return;
+  const q = ($("lpSearch").value || "").trim().toLowerCase();
+  if (lpType === "rack") {
+    const list = S.racks.filter(r => !q || (r.code + " " + (r.category||"")).toLowerCase().includes(q));
+    $("lpBody").innerHTML = list.length ? `<table><tr><th>Code</th><th>Fabric</th><th>Buy ₹/m</th><th>Sell ₹/m</th><th>Balance (m)</th><th>Sold (m)</th><th></th></tr>${list.map(r => rackRowHtml(r, true)).join("")}</table>` : "<p class='mut'>No racks match that search.</p>";
+  } else {
+    const list = [...S.stockIn].reverse().filter(x => !q || [x.rack, x.date, x.supplier, x.billNo, x.matCode].join(" ").toLowerCase().includes(q));
+    $("lpBody").innerHTML = list.length ? `<table><tr><th>Date</th><th>Rack</th><th>Metres in</th><th>Supplier</th><th>Bill no.</th><th>Material code</th><th></th></tr>${list.map(x => stockInRowHtml(x, true)).join("")}</table>` : "<p class='mut'>No stock-in entries match that search.</p>";
+  }
+}
+$("lpSearch").addEventListener("input", renderListPopup);
+
+/* ---------- workers ---------- */
+function rateInputs(w){ return GARMENTS().map(g => `<div><label>${esc(g)} ₹</label><input class="wr" data-g="${esc(g)}" type="number" value="${w && w.rates ? (w.rates[g]||0) : 0}"></div>`).join(""); }
+$("clearWorker").onclick = () => { $("w_id").value = ""; $("w_name").value = ""; $("w_phone").value = ""; $("w_rates").innerHTML = rateInputs(null); };
+$("saveWorker").onclick = () => { const name = $("w_name").value.trim().toUpperCase(); if (!name) { $("wMsg").textContent = "Name needed."; return; }
+  const rates = {}; document.querySelectorAll(".wr").forEach(inp => rates[inp.dataset.g] = +inp.value||0);
+  const data = { name, phone: $("w_phone").value.trim(), rates };
+  const ex = S.workers.find(x => x.id === $("w_id").value);
+  if (ex) Object.assign(ex, data); else S.workers.push({ id: uid(), ...data });
+  $("wMsg").textContent = "Saved worker " + name + "."; save(); renderAll(); };
+function workRow(){ return `<div class="wrow"><div class="row"><div><label>Bill no.</label><input class="wk_bill" list="billNos" autocomplete="off"><datalist id="billNos"></datalist></div><div><label>Item</label><select class="wk_g">${GARMENTS().map(x=>`<option>${esc(x)}</option>`).join("")}</select></div><div><label>Quantity</label><input class="wk_q" type="number" value="1"></div></div></div>`; }
+$("addWorkRow").onclick = () => { $("workRows").insertAdjacentHTML("beforeend", workRow()); refreshBillNos(); };
+function refreshBillNos(){ document.querySelectorAll("#billNos").forEach(dl => dl.innerHTML = S.bills.map(b => `<option value="${b.no}">${esc(b.customerName)}</option>`).join("")); }
+function billedQty(billNo, garment){ let q = 0; S.bills.filter(b => String(b.no) === String(billNo)).forEach(b => (b.items||[]).forEach(it => { if (it.garment === garment && !it.fabricOnly) q += (+it.qty||1); })); return q; }
+function assignedQty(billNo, garment){ return S.workGiven.filter(j => String(j.billNo) === String(billNo) && j.garment === garment).reduce((a,j) => a + (+j.qty||0), 0); }
+/* Excess-work handling: the Workers tab has no way to edit or delete a work entry (only a status toggle),
+   so if a bill edit lowers the billed qty below what was already assigned, the save is allowed but the
+   excess must never inflate worker pay or delivery math. Entries for a bill+garment are counted in the
+   order they were given, up to the billed qty; anything beyond that counts as 0. */
+function countedAssignedQty(billNo, garment){ return Math.min(assignedQty(billNo, garment), billedQty(billNo, garment)); }
+function countedJobQty(j){
+  const billed = billedQty(j.billNo, j.garment);
+  let used = 0;
+  for (const x of S.workGiven) {
+    if (String(x.billNo) !== String(j.billNo) || x.garment !== j.garment) continue;
+    const cq = Math.min(+x.qty || 0, Math.max(0, billed - used));
+    if (x.id === j.id) return cq;
+    used += cq;
+  }
+  return 0;
+}
+function workerEarned(wid){ return S.workGiven.filter(j => j.workerId === wid).reduce((a,j) => a + countedJobQty(j) * (+j.rate || 0), 0); }
+function excessWorkList(){
+  const out = [];
+  S.bills.forEach(b => { const seen = {}; (b.items || []).forEach(it => { if (it.fabricOnly || seen[it.garment]) return; seen[it.garment] = 1; const billed = billedQty(b.no, it.garment); const assigned = assignedQty(b.no, it.garment); if (assigned > billed) out.push({ billNo: b.no, garment: it.garment, billed, assigned, excess: assigned - billed }); }); });
+  return out;
+}
+/* Give Work: auto-fill quantity with the remaining unassigned qty when bill or item changes */
+$("workRows").addEventListener("change", e => {
+  if (!e.target.classList || !(e.target.classList.contains("wk_bill") || e.target.classList.contains("wk_g"))) return;
+  const r = e.target.closest(".wrow"); if (!r) return;
+  const bn = r.querySelector(".wk_bill").value.trim(); const g = r.querySelector(".wk_g").value;
+  if (!bn) return;
+  const rem = billedQty(bn, g) - assignedQty(bn, g);
+  if (rem > 0) r.querySelector(".wk_q").value = rem;
+});
+$("saveWork").onclick = () => { const wid = $("gw_worker").value; if (!wid) return; const w = S.workers.find(x => x.id === wid);
+  const problems = []; const pending = {}; let savedCount = 0;
+  [...document.querySelectorAll(".wrow")].forEach(r => { const q = +r.querySelector(".wk_q").value||0; const g = r.querySelector(".wk_g").value; const bn = r.querySelector(".wk_bill").value.trim(); if (q <= 0) return;
+    const key = bn + "|" + g; const already = assignedQty(bn, g) + (pending[key]||0); const billed = billedQty(bn, g);
+    if (!bn || billed <= 0) { problems.push(`Bill ${bn || "(blank)"} / ${g}: no billed ${g} found on that bill — not saved.`); return; }
+    if (already + q > billed) { problems.push(`Bill ${bn} / ${g}: billed ${billed}, already assigned ${already}, cannot assign ${q} more — not saved.`); return; }
+    pending[key] = (pending[key]||0) + q;
+    S.workGiven.push({ id: uid(), workerId: wid, billNo: bn, garment: g, qty: q, rate: (w.rates||{})[g]||0, date: $("gw_date").value || today(), status: "In progress" }); savedCount++; });
+  $("workRows").innerHTML = workRow(); refreshBillNos();
+  save(); renderAll();
+  $("gwMsg").textContent = (savedCount ? savedCount + " work row(s) saved. " : "") + (problems.length ? "Problems: " + problems.join(" ") : "");
+};
+$("saveWorkerPay").onclick = () => { const wid = $("pw_worker").value; const amt = +$("pw_amt").value||0; if (!wid || amt<=0) return;
+  const earned = workerEarned(wid);
+  const paid = S.workerPays.filter(p => p.workerId === wid).reduce((a,p) => a + p.amount, 0);
+  const out = earned - paid;
+  if (amt > out) { alert("Payment cannot be more than the pending balance " + money(Math.max(0, out)) + "."); return; }
+  S.workerPays.push({ id: uid(), workerId: wid, amount: amt, date: $("pw_date").value || today() }); save(); renderAll(); };
+window.markDone = id => { const w = S.workGiven.find(x => x.id === id); if (w) { w.status = w.status === "Completed" ? "In progress" : "Completed"; save(); renderAll(); } };
+window.editWorker = id => { const w = S.workers.find(x => x.id === id); if (!w) return; $("w_id").value = w.id; $("w_name").value = w.name; $("w_phone").value = w.phone||""; $("w_rates").innerHTML = rateInputs(w); window.scrollTo(0,0); };
+let wrWorkerId = null, wrExpanded = false, wrDate = null;
+window.openWorkerReport = id => { wrWorkerId = id; wrExpanded = false; wrDate = null; renderAll(); };
+window.backWorkerReport = () => { wrWorkerId = null; wrExpanded = false; wrDate = null; renderAll(); };
+window.toggleWorkerMore = () => { wrExpanded = !wrExpanded; renderAll(); };
+window.workerDateDetail = (wid, date) => { wrWorkerId = wid; wrDate = (wrDate === date ? null : date); renderAll(); };
+function workerReportHtml(){
+  if (!wrWorkerId) {
+    return S.workers.length ? `<table><tr><th>Worker (tap a name for the full report)</th></tr>${S.workers.map(w => `<tr><td style="cursor:pointer" onclick="openWorkerReport('${w.id}')"><b>${esc(w.name)}</b></td></tr>`).join("")}</table>` : "<p class='mut'>No workers yet — add one above.</p>";
+  }
+  const w = S.workers.find(x => x.id === wrWorkerId);
+  if (!w) { wrWorkerId = null; return "<p class='mut'>That worker could not be found.</p>"; }
+  const jobs = S.workGiven.filter(j => j.workerId === w.id);
+  const earned = jobs.reduce((a,j) => a + countedJobQty(j)*j.rate, 0);
+  const paid = S.workerPays.filter(p => p.workerId === w.id).reduce((a,p) => a + p.amount, 0);
+  const byDate = {};
+  jobs.forEach(j => { (byDate[j.date] = byDate[j.date] || []).push(j); });
+  const dates = Object.keys(byDate).sort().reverse();
+  const shownDates = wrExpanded ? dates : dates.slice(0,4);
+  let html = `<p><button class="btn alt sm" onclick="backWorkerReport()">← Back to all workers</button></p>
+    <h3>${esc(w.name)} — earned ${money(earned)} · paid ${money(paid)} · <b>outstanding ${money(earned-paid)}</b> <button class="btn alt sm" onclick="editWorker('${w.id}')">Edit rates</button></h3>
+    <p class="mut">Each date is shown once — tap a date to see the bill-wise detail for that day.</p>`;
+  html += shownDates.length ? `<table><tr><th>Date</th><th>Items</th><th>Total Quantity</th><th>Total Amount</th></tr>${shownDates.map(d => { const dj = byDate[d]; const tq = dj.reduce((a,j) => a + (+j.qty || 0), 0); const ta = dj.reduce((a,j) => a + countedJobQty(j) * j.rate, 0); const items = [...new Set(dj.map(j => esc(j.garment)))].join(", "); return `<tr style="cursor:pointer" onclick="workerDateDetail('${w.id}','${d}')"><td style="text-decoration:underline">${d}</td><td>${items}</td><td>${tq}</td><td>${money(ta)}</td></tr>`; }).join("")}</table>` : "<p class='mut'>No work given yet.</p>";
+  if (dates.length > 4) html += `<p style="margin-top:8px"><button class="btn alt sm" onclick="toggleWorkerMore()">${wrExpanded ? "Less — show first 4 dates only" : "More — show all " + dates.length + " dates"}</button></p>`;
+  if (wrDate) {
+    const dayJobs = jobs.filter(j => j.date === wrDate);
+    html += `<div class="card" style="margin-top:10px"><h3>${esc(w.name)} — work on ${wrDate}</h3>`
+      + (dayJobs.length ? `<table><tr><th>Bill No.</th><th>Item</th><th>Quantity taken</th><th>Rate</th><th>Amount</th><th>Status</th><th></th></tr>${dayJobs.map(j => `<tr><td>#${j.billNo}</td><td>${esc(j.garment)}</td><td>${j.qty}</td><td>${money(j.rate)}</td><td>${money(countedJobQty(j)*j.rate)}</td><td>${j.status}</td><td><button class="btn alt sm" onclick="markDone('${j.id}')">${j.status === "Completed" ? "Reopen" : "Mark completed"}</button></td></tr>`).join("")}</table>` : "<p class='mut'>No work on this date.</p>")
+      + `</div>`;
+  }
+  return html;
+}
+window.toggleTblW = key => { _tblState[key] = !_tblState[key]; renderWorkers(); };
+function tbl4w(key, head, rowsHtml, emptyMsg){
+  if (!rowsHtml.length) return emptyMsg || "<p class='mut'>Nothing to show.</p>";
+  const open = !!_tblState[key];
+  const shown = open ? rowsHtml : rowsHtml.slice(0, 4);
+  let h = `<table><tr>${head}</tr>${shown.join("")}</table>`;
+  if (rowsHtml.length > 4) h += `<p style="margin-top:8px"><button class="btn alt sm" onclick="toggleTblW('${key}')">${open ? "Less — show first 4 only" : "More — show all " + rowsHtml.length + " rows"}</button></p>`;
+  return h;
+}
+function renderWorkers(){
+  const opts = S.workers.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join("");
+  $("gw_worker").innerHTML = opts; $("pw_worker").innerHTML = opts;
+  if ($("pendingAssign")) {
+    const paRows = [];
+    S.bills.forEach(b => { const seen = {}; (b.items || []).forEach(it => { if (it.fabricOnly || seen[it.garment]) return; seen[it.garment] = 1; const billed = billedQty(b.no, it.garment); const assigned = assignedQty(b.no, it.garment); const left = billed - assigned; if (left > 0) paRows.push(`<tr><td>#${b.no}</td><td>${esc(b.customerName)}</td><td>${esc(it.garment)}</td><td>${billed}</td><td>${assigned}</td><td><b>${left}</b></td></tr>`); }); });
+    const exList = excessWorkList();
+    const exHtml = exList.length ? `<p style="background:#fdf0e6;border:1.5px solid #c96a1e;border-radius:8px;padding:8px 10px;margin-top:10px"><b>⚠️ Excess work assigned:</b><br>${exList.map(x => `Bill #${x.billNo} — ${esc(x.garment)}: billed ${x.billed}, assigned ${x.assigned} (${x.excess} extra). The extra work does NOT count toward worker pay.`).join("<br>")}</p>` : "";
+    $("pendingAssign").innerHTML = tbl4w("pendassign", "<th>Bill No</th><th>Customer</th><th>Item</th><th>Billed Qty</th><th>Assigned Qty</th><th>Remaining Qty</th>", paRows, "<p class='mut'>Nothing pending — all billed work is assigned.</p>") + exHtml;
+  }
+  if ($("workProgress")) {
+    const wpRows = S.workGiven.filter(j => j.status !== "Completed").slice().sort((a,b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)).map(j => { const w = S.workers.find(x => x.id === j.workerId); return `<tr><td>${w ? esc(w.name) : "Worker"}</td><td>#${j.billNo}</td><td>${esc(j.garment)}</td><td>${j.qty}</td><td>${j.date}</td><td>${esc(j.status)}</td></tr>`; });
+    $("workProgress").innerHTML = tbl4w("workprog", "<th>Worker</th><th>Bill No</th><th>Item</th><th>Qty</th><th>Date</th><th>Status</th>", wpRows, "<p class='mut'>No work in progress — everything given is completed.</p>");
+  }
+  const rem = []; S.bills.forEach(b => { const seen = {}; (b.items||[]).forEach(it => { if (it.fabricOnly || seen[it.garment]) return; seen[it.garment] = 1; const left = billedQty(b.no, it.garment) - assignedQty(b.no, it.garment); if (left > 0) rem.push(`Bill #${b.no} ${esc(it.garment)}: ${left} remaining`); }); });
+  if ($("remainingWork")) $("remainingWork").innerHTML = rem.length ? "<b>Remaining unassigned work:</b> " + rem.join(" · ") : "<b>Remaining unassigned work:</b> none — everything billed is assigned.";
+  $("workerReport").innerHTML = workerReportHtml();
+  refreshBillNos();
+}
+
+/* ---------- today's bills ---------- */
+function billTable(list){ return list.length ? `<table><tr><th>#</th><th>Date</th><th>Customer</th><th>Total</th><th>Advance</th><th>Credit</th><th>Status</th><th></th></tr>${list.map(b => `<tr><td>${b.no}</td><td>${b.date}</td><td>${esc(b.customerName)}</td><td>${money(b.total)}</td><td>${money(b.advance||0)}</td><td>${money(b.credit||0)}</td><td>${statusLabel(b)}</td><td><button class="btn alt sm" onclick="editBill('${b.id}')">Edit</button> <button class="btn alt sm" onclick="reprint('${b.id}')">Print</button></td></tr>`).join("")}</table>` : "<p class='mut'>No bills.</p>"; }
+function renderToday(){
+  $("todayLabel").textContent = today();
+  $("todayBills").innerHTML = billTable(S.bills.filter(b => b.date === today()));
+  const days = {}; S.bills.forEach(b => { days[b.date] = days[b.date] || { n: 0, t: 0 }; days[b.date].n++; days[b.date].t += b.total; });
+  const keys = Object.keys(days).sort().reverse().slice(0, 30);
+  $("dayHistory").innerHTML = keys.length ? `<table><tr><th>Date</th><th>Bills</th><th>Day total</th></tr>${keys.map(d => `<tr style="cursor:pointer" onclick="showDayBills('${d}')"><td style="text-decoration:underline">${d}</td><td>${days[d].n}</td><td>${money(days[d].t)}</td></tr>`).join("")}</table>` : "<p class='mut'>No history yet.</p>";
+}
+
+window.showDayBills = d => {
+  const list = S.bills.filter(b => b.date === d);
+  const el = $("dayDetail"); if (!el) return;
+  el.innerHTML = `<h3>Bills on ${d} — Bill Number · Customer Name · Amount</h3>` + billTable(list);
+  el.scrollIntoView({ behavior: "smooth" });
+};
+
+/* ---------- reports ---------- */
+function period(){
+  const r = $("rp_range").value; const t = today(); let from = t, to = t; const d = new Date();
+  if (r === "month") { from = t.slice(0,8) + "01"; }
+  else if (r === "quarter") { const q = Math.floor(d.getMonth()/3)*3; from = d.getFullYear() + "-" + String(q+1).padStart(2,"0") + "-01"; }
+  else if (r === "half") { const h = d; h.setMonth(h.getMonth()-5); from = h.getFullYear() + "-" + String(h.getMonth()+1).padStart(2,"0") + "-01"; }
+  else if (r === "year") { from = t.slice(0,4) + "-01-01"; }
+  else if (r === "custom") { from = $("rp_from").value || t; to = $("rp_to").value || t; }
+  return { from, to };
+}
+const inP = (date, p) => date >= p.from && date <= p.to;
+["rp_range","rp_from","rp_to"].forEach(id => $(id).addEventListener("change", renderReports));
+$("saveExp").onclick = () => { const amt = +$("e_amt").value||0; if (amt<=0) return; S.expenses.push({ id: uid(), cat: $("e_cat").value, label: $("e_label").value.trim(), amount: amt, date: $("e_date").value || today() }); save(); renderAll(); };
+/* collapsible report tables: only the first 4 rows show until "More" is tapped */
+const _tblState = {};
+let _pendKind = null;
+window.toggleTbl = key => { _tblState[key] = !_tblState[key]; renderReports(); if (_pendKind) showPendingDetail(_pendKind); };
+function tbl4(key, head, rowsHtml, emptyMsg){
+  if (!rowsHtml.length) return emptyMsg || "<p class='mut'>Nothing to show.</p>";
+  const open = !!_tblState[key];
+  const shown = open ? rowsHtml : rowsHtml.slice(0, 4);
+  let h = `<table><tr>${head}</tr>${shown.join("")}</table>`;
+  if (rowsHtml.length > 4) h += `<p style="margin-top:8px"><button class="btn alt sm" onclick="toggleTbl('${key}')">${open ? "Less — show first 4 only" : "More — show all " + rowsHtml.length + " rows"}</button></p>`;
+  return h;
+}
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+function renderReports(){
+  const p = period();
+  const bills = S.bills.filter(b => inP(b.date, p));
+  const sales = bills.reduce((a,b) => a + b.total, 0);
+  const exp = S.expenses.filter(e => inP(e.date, p)).reduce((a,e) => a + e.amount, 0);
+  const supPaid = S.suppPays.filter(x => inP(x.date, p)).reduce((a,x) => a + x.amount, 0);
+  const workerPay = S.workerPays.filter(x => inP(x.date, p)).reduce((a,x) => a + x.amount, 0);
+  $("k_sales").textContent = money(sales); $("k_exp").textContent = money(exp); $("k_suppaid").textContent = money(supPaid); if ($("k_wpay")) $("k_wpay").textContent = money(workerPay); $("k_profit").textContent = money(sales - exp - workerPay - supPaid);
+  const rackRows = S.racks.map(r => { const sold = bills.reduce((a,b) => a + b.items.filter(i => i.rack === r.code).reduce((x,i) => x + (+i.meters||0)*(+i.qty||1), 0), 0); const inn = S.stockIn.filter(x => x.rack === r.code && inP(x.date, p)).reduce((a,x) => a + x.meters, 0); return `<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.category)}</td><td>${r2(sold)}</td><td>${r2(inn)}</td><td>${rackBalance(r.code)}</td></tr>`; });
+  const salesRows = [...bills].sort((a,b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)).map(b => `<tr><td>#${b.no}</td><td>${b.date}</td><td>${esc(b.customerName)}</td><td>${money(b.total)}</td><td>${money(b.advance||0)}</td><td>${money(b.credit||0)}</td><td>${statusLabel(b)}</td></tr>`);
+  $("salesReport").innerHTML = `<p><b>Sales:</b> ${bills.length} bill(s), ${money(sales)} (${p.from} → ${p.to})</p>` + tbl4("sales", "<th>Bill No</th><th>Date</th><th>Customer</th><th>Total</th><th>Advance</th><th>Pending</th><th>Payment Status</th>", salesRows, "<p class='mut'>No bills in this period.</p>");
+  $("stockReport").innerHTML = tbl4("stock", "<th>Rack</th><th>Fabric</th><th>Metres sold (period)</th><th>Metres in (period)</th><th>Balance now</th>", rackRows, "<p class='mut'>No racks yet.</p>");
+  const cats = {}; S.expenses.filter(e => inP(e.date, p)).forEach(e => cats[e.cat] = (cats[e.cat]||0) + e.amount);
+  const supRows = S.suppliers.map(s => { const pd = S.suppPays.filter(x => x.supplierId === s.id && inP(x.date, p)).reduce((a,x) => a + x.amount, 0); const bl = S.suppBills.filter(x => x.supplierId === s.id && inP(x.date, p)).reduce((a,x) => a + x.amount, 0); return `<tr><td>${esc(s.name)}</td><td>${money(bl)}</td><td>${money(pd)}</td><td>${money(suppBalance(s.id))}</td></tr>`; });
+  $("suppReport").innerHTML = tbl4("supp", "<th>Supplier</th><th>Billed (period)</th><th>Paid (period)</th><th>Pending (all time)</th>", supRows, "<p class='mut'>No suppliers yet.</p>");
+  const expRows = S.expenses.filter(e => inP(e.date, p)).sort((a,b) => a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)).map(e => `<tr><td>${e.date}</td><td>${esc(e.cat)}</td><td>${esc(e.label || "")}</td><td>${money(e.amount)}</td></tr>`);
+  const catRows = Object.entries(cats).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`);
+  $("expReport").innerHTML = tbl4("exp", "<th>Date</th><th>Category</th><th>Note</th><th>Amount</th>", expRows, "<p class='mut'>No expenses in this period.</p>") + (catRows.length ? `<h3>Totals by category</h3>` + tbl4("expcat", "<th>Category</th><th>Total</th>", catRows, "") : "");
+  const pendBills = S.bills.filter(b => (b.credit||0) > 0);
+  const pendSupp = S.suppliers.filter(s => suppBalance(s.id) > 0);
+  const pendWork = S.workers.map(w => { const earned = workerEarned(w.id); const paid = S.workerPays.filter(x => x.workerId === w.id).reduce((a,x) => a + x.amount, 0); return { n: w.name, o: earned - paid }; }).filter(x => x.o > 0);
+  const totCust = pendBills.reduce((a,b) => a + (+b.credit||0), 0);
+  const totSupp = pendSupp.reduce((a,x) => a + suppBalance(x.id), 0);
+  const totWork = pendWork.reduce((a,x) => a + x.o, 0);
+  window._pendDetail = {
+    cust: `<h3>Customers who owe us</h3>` + tbl4("pendcust", "<th>Bill No</th><th>Customer</th><th>Date</th><th>Pending Amount</th>", pendBills.map(b => `<tr><td>#${b.no}</td><td>${esc(b.customerName)}</td><td>${b.date}</td><td>${money(b.credit)}</td></tr>`), "<p class='mut'>No customer has a pending payment.</p>"),
+    supp: `<h3>We owe suppliers</h3>` + tbl4("pendsupp", "<th>Supplier</th><th>Pending Amount</th>", pendSupp.map(x => `<tr><td>${esc(x.name)}</td><td>${money(suppBalance(x.id))}</td></tr>`), "<p class='mut'>We owe no supplier anything.</p>"),
+    work: `<h3>We owe workers</h3>` + tbl4("pendwork", "<th>Worker</th><th>Outstanding Amount</th>", pendWork.map(x => `<tr><td>${esc(x.n)}</td><td>${money(x.o)}</td></tr>`), "<p class='mut'>We owe no worker anything.</p>")
+  };
+  $("pendingBox").innerHTML = `<div class="kpi">
+    <div class="card" style="cursor:pointer" onclick="showPendingDetail('cust')"><div class="mut">Total customers owe us (tap for details)</div><div class="big">${money(totCust)}</div></div>
+    <div class="card" style="cursor:pointer" onclick="showPendingDetail('supp')"><div class="mut">Total we owe suppliers (tap for details)</div><div class="big">${money(totSupp)}</div></div>
+    <div class="card" style="cursor:pointer" onclick="showPendingDetail('work')"><div class="mut">Total we owe workers (tap for details)</div><div class="big">${money(totWork)}</div></div></div>`;
+  if ($("workerPayReport")) {
+    const wRows = S.workers.map(w => { const jobsP = S.workGiven.filter(j => j.workerId === w.id && inP(j.date, p)); const earnedP = jobsP.reduce((a,j) => a + countedJobQty(j)*j.rate, 0); const paidP = S.workerPays.filter(x => x.workerId === w.id && inP(x.date, p)).reduce((a,x) => a + x.amount, 0); const earnedA = S.workGiven.filter(j => j.workerId === w.id).reduce((a,j) => a + countedJobQty(j)*j.rate, 0); const paidA = S.workerPays.filter(x => x.workerId === w.id).reduce((a,x) => a + x.amount, 0); return `<tr><td>${esc(w.name)}</td><td>${money(earnedP)}</td><td>${money(paidP)}</td><td><b>${money(earnedA-paidA)}</b></td></tr>`; });
+    $("workerPayReport").innerHTML = S.workers.length ? tbl4("workerpay", "<th>Worker</th><th>Earned (period)</th><th>Paid (period)</th><th>Outstanding (all time)</th>", wRows, "") + `<p class="mut">Worker pay in period (used in rough profit): ${money(workerPay)}</p>` : "<p class='mut'>No workers yet.</p>";
+  }
+}
+let currentReport = "sales";
+window.showReport = name => { currentReport = name; document.querySelectorAll(".repBody").forEach(d => d.style.display = "none"); const el = $("rep-" + name); if (el) el.style.display = "block"; };
+window.showPendingDetail = kind => { _pendKind = kind; const d = $("pendingDetail"); if (d && window._pendDetail) d.innerHTML = window._pendDetail[kind] || ""; };
+window.printCurrentReport = () => { const el = $("rep-" + currentReport); if (!el) return; $("printArea").innerHTML = `<div style="font-family:Arial,sans-serif;color:#000"><h2>${esc(S.settings.shopName)} — Report</h2>` + el.innerHTML + `</div>`; window.print(); };
+
+/* ---------- backup / restore ---------- */
+function downloadBackup(){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" })); a.download = "ronak-shop-backup-" + today() + ".json"; document.body.appendChild(a); a.click(); a.remove(); }
+$("dlBackup").onclick = downloadBackup;
+$("showBackup").onclick = () => { const t = $("backupText"); t.style.display = "block"; t.value = JSON.stringify(S); t.select(); };
+function tryRestore(text){ try { const data = JSON.parse(text);
+  /* validate the FULL shape BEFORE touching the current data: a broken backup must fail cleanly and leave the existing data and localStorage completely untouched */
+  if (!data || typeof data !== "object" || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return false;
+  const cols = ["customers","racks","stockIn","bills","suppliers","suppBills","suppPays","expenses","workers","workGiven","workerPays"];
+  for (const k of cols) { if (!Array.isArray(data[k])) return false; }
+  /* commit only if the new state actually fits in storage: if save() throws (e.g. the backup is
+     larger than the browser's localStorage quota), put the previous state back untouched so a
+     failed restore never leaves the app running on data it cannot save */
+  const prev = S;
+  S = data; ensureDefaults();
+  try { save(); } catch(e){ S = prev; return false; }
+  renderAll(); return true; } catch(e){ return false; } }
+$("restoreFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $("setMsg").textContent = tryRestore(r.result) ? "Backup restored." : "That file could not be read — try pasting its text instead."; }; r.readAsText(f); });
+$("restoreBtn").onclick = () => { $("setMsg").textContent = tryRestore($("restoreText").value) ? "Backup restored from text." : "That text is not a valid backup."; };
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const st = S.settings;
+  $("set_name").value = st.shopName; $("set_addr").value = st.address; $("set_phones").value = st.phones;
+  $("set_prefill").innerHTML = `<table><tr><th>Item type</th><th>Stitching charge ₹ (pre-filled)</th><th>Metres used (pre-filled)</th></tr>${GARMENTS().map(g => `<tr><td><b>${esc(g)}</b></td><td><input class="stc" data-g="${esc(g)}" type="number" value="${(st.stitch||{})[g]||0}"></td><td><input class="mpi" data-g="${esc(g)}" type="number" step="0.1" value="${(st.metresPerItem||{})[g]||0}"></td></tr>`).join("")}</table>`;
+  if ($("set_msg_bill")) { $("set_msg_bill").value = st.billGeneratedMsg||""; $("set_msg_paid").value = st.fullPaymentMsg||""; $("set_msg_bday").value = st.birthdayMsg||""; $("set_bday_offer").value = st.birthdayOffer||""; }
+  if ($("bb_url")) { $("bb_url").value = st.backboneUrl || ""; $("bb_token").value = st.backboneToken || ""; }
+  bbRenderSync();
+  $("set_ppr").value = st.pointsPerReferral; $("set_pv").value = st.pointValue; $("set_dlim").value = st.discountLimitPct; $("set_pin").value = st.pin; $("set_rules").value = st.rules;
+  $("styleList").innerHTML = (() => { const all = FIELDS(); const keys = Object.keys(all); if (!keys.length) return "No styles in the software."; return "Styles in the software: " + keys.map(k => { const kind = (st.customStyles || {})[k] ? (BASE_FIELDS[k] ? "built-in, edited" : "custom") : "built-in"; return esc(k) + " (" + kind + "): " + (esc((all[k] || []).join(", ")) || "free text"); }).join(" · ") + ((st.deletedStyles || []).length ? "<br>Deleted built-in styles: " + esc(st.deletedStyles.join(", ")) + " (type the name above and save fields to bring one back)" : ""); })();
+  const sdl = $("styleNames"); if (sdl) sdl.innerHTML = Object.keys(FIELDS()).map(k => `<option value="${esc(k)}">`).join("");
+  $("shopTitle").textContent = st.shopName.toUpperCase();
+}
+function fillStyleFields(){ const n = findStyleName($("cs_name").value); if (!n) return; const all = Object.assign({}, BASE_FIELDS, S.settings.customStyles || {}); if (all[n]) $("cs_fields").value = all[n].join(", "); }
+$("cs_name").addEventListener("input", fillStyleFields);
+$("cs_name").addEventListener("change", fillStyleFields);
+$("addStyle").onclick = () => { const raw = $("cs_name").value.trim(); const f = $("cs_fields").value.split(",").map(x => x.trim()).filter(Boolean); if (!raw || !f.length) { $("setMsg").textContent = "Type a style name and its fields first."; return; }
+  const existing = findStyleName(raw); const n = existing || raw;
+  S.settings.customStyles = S.settings.customStyles || {}; S.settings.customStyles[n] = f;
+  if (Array.isArray(S.settings.deletedStyles)) S.settings.deletedStyles = S.settings.deletedStyles.filter(x => x !== n);
+  S.settings.stitch = S.settings.stitch || {}; if (!(n in S.settings.stitch)) S.settings.stitch[n] = 0;
+  S.settings.metresPerItem = S.settings.metresPerItem || {}; if (!(n in S.settings.metresPerItem)) S.settings.metresPerItem[n] = 0;
+  save(); renderAll(); $("setMsg").textContent = (existing ? "Style updated: " : "Style added: ") + n + "."; };
+$("deleteStyle").onclick = () => { const raw = $("cs_name").value.trim(); if (!raw) { $("setMsg").textContent = "Type the style name to delete first."; return; }
+  const n = findStyleName(raw) || raw; let did = false;
+  if (S.settings.customStyles && S.settings.customStyles[n]) { delete S.settings.customStyles[n]; did = true; }
+  if (BASE_FIELDS[n]) { S.settings.deletedStyles = S.settings.deletedStyles || []; if (!S.settings.deletedStyles.includes(n)) S.settings.deletedStyles.push(n); did = true; }
+  if (!did) { $("setMsg").textContent = "Style '" + raw + "' was not found."; return; }
+  $("cs_name").value = ""; $("cs_fields").value = "";
+  save(); renderAll(); $("setMsg").textContent = "Style deleted: " + n + "."; };
+$("saveSettings").onclick = () => { const stitch = {}; document.querySelectorAll(".stc").forEach(inp => stitch[inp.dataset.g] = +inp.value||0);
+  const metresPerItem = {}; document.querySelectorAll(".mpi").forEach(inp => metresPerItem[inp.dataset.g] = +inp.value||0);
+  S.settings = { ...S.settings, shopName: $("set_name").value.trim() || "Ronak Fashion Hub", address: $("set_addr").value.trim(), phones: $("set_phones").value.trim(), stitch, metresPerItem,
+    billGeneratedMsg: $("set_msg_bill") ? $("set_msg_bill").value : S.settings.billGeneratedMsg, fullPaymentMsg: $("set_msg_paid") ? $("set_msg_paid").value : S.settings.fullPaymentMsg, birthdayMsg: $("set_msg_bday") ? $("set_msg_bday").value : S.settings.birthdayMsg, birthdayOffer: $("set_bday_offer") ? $("set_bday_offer").value : S.settings.birthdayOffer,
+    backboneUrl: $("bb_url") ? $("bb_url").value.trim() : (S.settings.backboneUrl || ""), backboneToken: $("bb_token") ? $("bb_token").value.trim() : (S.settings.backboneToken || ""),
+    pointsPerReferral: +$("set_ppr").value||0, pointValue: +$("set_pv").value||1, discountLimitPct: +$("set_dlim").value||20, pin: $("set_pin").value || "1234", rules: $("set_rules").value };
+  save(); renderAll(); $("setMsg").textContent = "Settings saved."; };
+
+
+/* ---------- backbone (Google Sheet via Apps Script) ---------- */
+/* Local storage stays the working copy; the backbone is the shared/cloud copy.
+   Config lives in settings.backboneUrl / settings.backboneToken so it travels with backups. */
+let _bbTimer = null, _bbApplying = false, _bbLastSync = "";
+function bbConfigured(){ const st = S.settings || {}; return !!(String(st.backboneUrl || "").trim() && String(st.backboneToken || "").trim()); }
+function bbEndpoint(){ const st = S.settings || {}; return String(st.backboneUrl || "").trim() + "?token=" + encodeURIComponent(String(st.backboneToken || "").trim()); }
+function bbNowTime(){ const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function bbSetStatus(msg){ const el = $("bb_status"); if (el) el.textContent = msg; }
+function bbRenderSync(){ const ic = $("bb_sync"); if (!ic) return;
+  if (!bbConfigured()) { ic.textContent = "☁️"; ic.style.color = "#999"; ic.title = "Backbone not set up"; return; }
+  ic.style.color = ""; ic.textContent = _bbLastSync ? ("☁️ ✓ " + _bbLastSync) : "☁️";
+  ic.title = _bbLastSync ? ("Backbone — last synced " + _bbLastSync) : "Backbone set up — not synced yet this session"; }
+function bbReadFields(){ if ($("bb_url")) S.settings.backboneUrl = $("bb_url").value.trim(); if ($("bb_token")) S.settings.backboneToken = $("bb_token").value.trim(); }
+function bbValidState(data){ if (!data || typeof data !== "object" || !data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return false;
+  const cols = ["customers","racks","stockIn","bills","suppliers","suppBills","suppPays","expenses","workers","workGiven","workerPays"];
+  for (const k of cols) { if (!Array.isArray(data[k])) return false; } return true; }
+function scheduleBackboneSave(){ if (_bbApplying || !bbConfigured()) return;
+  if (_bbTimer) clearTimeout(_bbTimer);
+  _bbTimer = setTimeout(() => { _bbTimer = null; backboneSave(); }, 2000); }
+async function backboneSave(){ if (!bbConfigured()) return false;
+  if (_bbTimer) { clearTimeout(_bbTimer); _bbTimer = null; }
+  try { const r = await fetch(bbEndpoint(), { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(S) });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+    _bbLastSync = bbNowTime();
+    bbSetStatus("Saved to backbone ✓ at " + _bbLastSync + (j.savedAt ? " (server: " + j.savedAt + ")" : "") + ".");
+    bbRenderSync(); return true;
+  } catch(e){ bbSetStatus("Backbone save failed: " + (e && e.message ? e.message : e)); return false; } }
+async function backboneLoad(){ bbReadFields();
+  if (!bbConfigured()) { alert("Set the backbone URL and token first."); return; }
+  if (!confirm("This will replace the data on this screen with the data from the backbone. Your current screen data will be overwritten. Continue?")) return;
+  try { const r = await fetch(bbEndpoint(), { method: "GET", redirect: "follow" });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+    if (!bbValidState(j.state)) { alert("The backbone data is not a valid shop backup — nothing was changed."); return; }
+    const prev = S;
+    _bbApplying = true;
+    S = j.state; ensureDefaults();
+    try { save(); } catch(e){ S = prev; _bbApplying = false; alert("The backbone data could not be saved on this device (storage full?) — nothing was changed."); return; }
+    _bbApplying = false;
+    renderAll();
+    bbSetStatus("Loaded from backbone ✓ at " + bbNowTime() + " — " + S.customers.length + " customers, " + S.bills.length + " bills.");
+  } catch(e){ alert("Could not load from backbone: " + (e && e.message ? e.message : e)); } }
+async function backboneTest(){ bbReadFields();
+  if (!bbConfigured()) { bbSetStatus("Backbone URL and token are not set."); bbRenderSync(); return; }
+  bbSetStatus("Testing connection…");
+  try { const r = await fetch(bbEndpoint(), { method: "GET", redirect: "follow" });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+    const st = j.state || {};
+    const saved = st.lastSavedAt || st.savedAt || "";
+    bbSetStatus("Connected ✓ — backbone has " + ((st.customers || []).length) + " customers, " + ((st.bills || []).length) + " bills" + (saved ? " (saved " + saved + ")" : "") + ".");
+  } catch(e){ bbSetStatus("Connection failed: " + (e && e.message ? e.message : e)); } }
+$("bb_save").onclick = () => { bbReadFields(); save(); backboneSave(); };
+$("bb_load").onclick = () => { backboneLoad(); };
+$("bb_test").onclick = () => { backboneTest(); };
+
+function renderAll(){ renderCustomers(); renderSuppliers(); renderStock(); renderWorkers(); renderToday(); renderReports(); renderSettings(); renderOrders(); renderBirthday(); refreshRackLists(); renderNotifications(); renderUsers(); }
+
+/* ================= v17: LOGIN (multiple users, owner / staff) ================= */
+let CUR = null; /* {name, role} of the person logged in */
+function sessGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+function sessSet(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
+function sessDel(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+function users(){ return S.settings.users || []; }
+function findUser(name){ const want = String(name || "").trim().toLowerCase(); return users().find(u => String(u.name || "").toLowerCase() === want) || null; }
+function fnvHash(str){ let h = 0x811c9dc5; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); }
+/* Passwords are stored scrambled (salted hash), never in plain words.
+   The same scramble works in every browser and on every device, so a
+   login created on one machine can never lock the owner out on another. */
+async function hashPw(user, pw){
+  const raw = "ronak::" + String(user).toLowerCase() + "::" + pw;
+  return "f:" + fnvHash(raw) + fnvHash(raw + "::salt") + fnvHash("x::" + raw);
+}
+async function checkPw(user, pw, stored){ if (!stored) return false; return (await hashPw(user, pw)) === stored; }
+function isOwner(){ return !!CUR && CUR.role === "owner"; }
+function showGate(mode){
+  $("loginOverlay").style.display = "flex"; document.body.classList.add("locked");
+  $("loadForm").style.display = mode === "loading" ? "block" : "none";
+  $("noConnForm").style.display = mode === "noconn" ? "block" : "none";
+  $("loginForm").style.display = mode === "login" ? "block" : "none";
+  $("setupForm").style.display = mode === "setup" ? "block" : "none";
+  $("li_err").textContent = ""; $("su_err").textContent = "";
+}
+$("nc_retry").onclick = () => location.reload();
+$("nc_setup").onclick = () => showGate("setup");
+function enterApp(u){
+  CUR = { name: u.name, role: u.role };
+  sessSet("ronakUser", u.name);
+  $("loginOverlay").style.display = "none"; document.body.classList.remove("locked");
+  applyRole(); startApp();
+}
+function applyRole(){
+  if (!CUR) return;
+  const staff = CUR.role !== "owner";
+  $("whoAmI").textContent = "👤 " + CUR.name + (staff ? " (Staff)" : " (Owner)");
+  ["suppliers", "reports", "settings"].forEach(t => { const b = document.querySelector('nav button[data-tab="' + t + '"]'); if (b) b.style.display = staff ? "none" : ""; });
+  ["rackFormWrap", "stockInFormWrap", "workerEditCard", "payWorkerCard", "workerReportCard"].forEach(id => { const el = $(id); if (el) el.style.display = staff ? "none" : ""; });
+  if (staff) { const on = document.querySelector("nav button.on"); if (on && ["suppliers", "reports", "settings"].includes(on.dataset.tab)) gotoTab("billing"); }
+}
+$("lockBtn").onclick = () => { sessDel("ronakUser"); CUR = null; location.reload(); };
+async function doLogin(){
+  const name = $("li_user").value.trim(), pw = $("li_pass").value;
+  const u = findUser(name);
+  if (!u || !(await checkPw(u.name, pw, u.hash))) { $("li_err").textContent = "Wrong username or password."; return; }
+  $("li_pass").value = ""; enterApp(u);
+}
+$("li_btn").onclick = doLogin;
+$("li_pass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+$("li_user").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+async function doSetup(){
+  const name = $("su_user").value.trim(), p1 = $("su_pass").value, p2 = $("su_pass2").value;
+  if (!name) { $("su_err").textContent = "Type a username for the owner."; return; }
+  if (p1.length < 4) { $("su_err").textContent = "Password must be at least 4 characters."; return; }
+  if (p1 !== p2) { $("su_err").textContent = "The two passwords do not match."; return; }
+  const u = { name: name, hash: await hashPw(name, p1), role: "owner" };
+  S.settings.users = [u]; save(); enterApp(u);
+}
+$("su_btn").onclick = doSetup;
+$("su_pass2").addEventListener("keydown", e => { if (e.key === "Enter") doSetup(); });
+/* ----- user management (Settings, owner only) ----- */
+function renderUsers(){
+  const box = $("usersList"); if (!box) return;
+  if (!isOwner()) { box.innerHTML = ""; return; }
+  box.innerHTML = users().length ? `<table><tr><th>Username</th><th>Role</th><th></th></tr>${users().map(u => `<tr><td>${esc(u.name)}${CUR && u.name === CUR.name ? " (you)" : ""}</td><td>${u.role === "owner" ? "Owner" : "Staff"}</td><td><button class="btn alt sm" onclick="delUser('${esc(u.name)}')">Delete</button></td></tr>`).join("")}</table>` : "<p class='mut'>No logins yet.</p>";
+}
+window.delUser = name => {
+  if (!isOwner()) return;
+  const u = findUser(name); if (!u) return;
+  if (CUR && u.name === CUR.name) { $("usersMsg").textContent = "You cannot delete your own login."; return; }
+  if (u.role === "owner" && users().filter(x => x.role === "owner").length <= 1) { $("usersMsg").textContent = "There must always be at least one Owner login."; return; }
+  if (!confirm("Delete the login '" + u.name + "'?")) return;
+  S.settings.users = users().filter(x => x !== u); save(); renderUsers();
+  $("usersMsg").textContent = "Login '" + u.name + "' deleted.";
+};
+$("nu_add").onclick = async () => {
+  if (!isOwner()) return;
+  const name = $("nu_name").value.trim(), pw = $("nu_pass").value, role = $("nu_role").value;
+  if (!name) { $("usersMsg").textContent = "Type a username."; return; }
+  if (pw.length < 4) { $("usersMsg").textContent = "Password must be at least 4 characters."; return; }
+  if (findUser(name)) { $("usersMsg").textContent = "That username already exists."; return; }
+  S.settings.users = users().concat([{ name: name, hash: await hashPw(name, pw), role: role }]); save(); renderUsers();
+  $("nu_name").value = ""; $("nu_pass").value = "";
+  $("usersMsg").textContent = "Login '" + name + "' (" + (role === "owner" ? "Owner" : "Staff") + ") added.";
+};
+$("cp_btn").onclick = async () => {
+  if (!CUR) return;
+  const me = findUser(CUR.name); if (!me) return;
+  if (!(await checkPw(me.name, $("cp_cur").value, me.hash))) { $("usersMsg").textContent = "Current password is wrong."; return; }
+  if ($("cp_new").value.length < 4) { $("usersMsg").textContent = "New password must be at least 4 characters."; return; }
+  me.hash = await hashPw(me.name, $("cp_new").value); save();
+  $("cp_cur").value = ""; $("cp_new").value = "";
+  $("usersMsg").textContent = "Your password has been changed.";
+};
+
+/* init — runs only AFTER a successful login */
+let _appStarted = false;
+function startApp(){
+  if (_appStarted) { renderAll(); return; }
+  _appStarted = true;
+  ["b_date","si_date","sb_date","sp_date","gw_date","pw_date","e_date"].forEach(id => { if ($(id)) $(id).value = today(); });
+  $("w_rates").innerHTML = rateInputs(null);
+  $("takas").innerHTML = takaRow();
+  $("workRows").innerHTML = workRow();
+  renderAll(); calcTotals();
+  /* daily auto-backup: once per day, on first open, try to download a backup file */
+  if (S.lastAutoBackup !== today()) { S.lastAutoBackup = today(); save(); setTimeout(() => { try { downloadBackup(); } catch(e){} }, 1500); }
+}
+/* boot: the BACKBONE is the master copy for logins. A fresh browser has an
+   empty local copy, so before ever offering the one-time owner setup, the
+   software asks the backbone whether an owner login already exists there. */
+function gateOrSession(){
+  const saved = sessGet("ronakUser");
+  const u = saved ? findUser(saved) : null;
+  if (u) { CUR = { name: u.name, role: u.role }; applyRole(); startApp(); return; }
+  showGate("login");
+}
+async function boot(){
+  if (users().length) { gateOrSession(); return; }
+  if (!bbConfigured()) { showGate("setup"); return; }
+  showGate("loading");
+  $("loadMsg").textContent = "Checking the backbone for your login…";
+  try {
+    const r = await fetch(bbEndpoint(), { method: "GET", redirect: "follow" });
+    const j = await r.json();
+    if (!j || !j.ok || !bbValidState(j.state)) throw new Error("bad backbone reply");
+    const st = j.state;
+    if (st.settings && Array.isArray(st.settings.users) && st.settings.users.length) {
+      /* the backbone already has logins — adopt its whole state, then ask for a login (never setup) */
+      const prev = S;
+      _bbApplying = true;
+      S = st; ensureDefaults();
+      try { save(); } catch(e){ S = prev; _bbApplying = false; showGate("noconn"); return; }
+      _bbApplying = false;
+      gateOrSession(); return;
+    }
+    showGate("setup"); /* backbone reached, and truly no login exists anywhere yet */
+  } catch(e) {
+    showGate("noconn");
+  }
+}
+boot();
+</script>
+</body></html>
