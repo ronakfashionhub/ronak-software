@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ronak Fashion Hub — Shop Software v18</title>
+<title>Ronak Fashion Hub — Shop Software v19</title>
 <style>
 * { box-sizing: border-box; }
 body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f7f2ea; color: #2b1a10; }
@@ -94,6 +94,12 @@ body.locked { overflow: hidden; }
   <div class="loginBox">
     <h1>RONAK FASHION HUB</h1>
     <div class="sub">SHOP SOFTWARE — LOG IN</div>
+    <div id="keyForm" style="display:none">
+      <p class="mut" style="text-align:center">This device is not connected to the shop's record book yet.<br>Enter the <b>shop key</b> (ask the owner). You enter it only once on this device.</p>
+      <label>Shop key</label><input id="key_input" autocomplete="off">
+      <button class="btn" id="key_btn">Connect</button>
+      <p class="loginErr" id="key_err"></p>
+    </div>
     <div id="loadForm" style="display:none">
       <p class="mut" style="text-align:center" id="loadMsg">Checking for your login…</p>
     </div>
@@ -101,6 +107,7 @@ body.locked { overflow: hidden; }
       <p class="mut" style="text-align:center">No login found on this device, and the backbone (cloud copy) could not be reached.<br><br>If this device was used before, connect to the internet and try again.<br>Only if this is truly the FIRST setup ever, create the owner login here.</p>
       <button class="btn" id="nc_retry">Try again</button>
       <button class="btn alt" id="nc_setup" style="margin-top:8px">This is the first setup — create owner login</button>
+      <button class="btn alt" id="nc_key" style="margin-top:8px">Re-enter shop key</button>
     </div>
     <div id="loginForm">
       <label>Username</label><input id="li_user" autocomplete="off">
@@ -120,7 +127,7 @@ body.locked { overflow: hidden; }
 </div>
 <header>
   <div><h1 id="shopTitle">RONAK FASHION HUB</h1><div class="sub">SUITING · SHIRTING · ETHNICWEAR · TAILORING — Dakor</div></div>
-  <div class="sub">Shop Software v18</div>
+  <div class="sub">Shop Software v19</div>
 </header>
 <nav>
   <button data-tab="billing" class="on">🧾 Billing</button>
@@ -197,6 +204,7 @@ body.locked { overflow: hidden; }
   <div class="card"><h2>Orders (all bills)</h2>
     <div class="row"><div><label>Show</label><select id="o_filter"><option value="all">All orders</option><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Partial">Partially paid</option></select></div>
     <div><label>Search (bill no., customer name or contact number)</label><input id="o_search" placeholder="Type to search orders…"></div></div>
+    <div id="enqBox"></div>
     <div id="ordersList"></div>
   </div>
   <div class="card" id="orderDetailCard" style="display:none"><div id="orderDetail"></div></div>
@@ -423,10 +431,11 @@ const BASE_GARMENTS = Object.keys(BASE_FIELDS);
 const DEFAULT_RULES = "નિયમો : બીલમાં ૫૦ ટકા એડવાન્સ લેવામાં આવશે. ● વેચેલો માલ બદલી અથવા પાછો લેવામાં આવશે નહી. ● બીલ વગર કપડા મળશે નહી. ● ડીલીવરી પછીના ૧૫ દિવસ પછી કપડાંની જવાબદારી નહી. ● ડીલીવરીમાં સંજોગોવસાત ફેરફાર થઈ શકે છે. ● સમય સવારે ૯.૦૦ થી ૧.૦૦, બપોરે ૩.૦૦ થી ૮.૦૦ સુધી. ● ન્યાયક્ષેત્ર ડાકોર રહેશે. ● સોમવારે રજા રહેશે.";
 let S = load();
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; } }
-if (!S) S = { settings:{ shopName:"Ronak Fashion Hub", address:"Opp. Gayatri Temple, Nr. Kabir Nivas, Ganesh Cinema Road, Dakor - 388225", phones:"93762 33650 · 90338 75867",
+function freshState(){ return { settings:{ shopName:"Ronak Fashion Hub", address:"Opp. Gayatri Temple, Nr. Kabir Nivas, Ganesh Cinema Road, Dakor - 388225", phones:"93762 33650 · 90338 75867",
     stitch:{ "Shirt":400, "Pant":500, "Jacket":0, "Waistcoat":0, "Sherwani":0, "Kurta":0, "Other":0 },
     pointsPerReferral:100, pointValue:1, discountLimitPct:20, pin:"1234", rules: DEFAULT_RULES, customStyles:{} },
-  customers:[], racks:[], stockIn:[], bills:[], suppliers:[], suppBills:[], suppPays:[], expenses:[], workers:[], workGiven:[], workerPays:[], billSeq:0, billSeqByMonth:{}, lastAutoBackup:"" };
+  customers:[], racks:[], stockIn:[], bills:[], suppliers:[], suppBills:[], suppPays:[], expenses:[], workers:[], workGiven:[], workerPays:[], enquiries:[], billSeq:0, billSeqByMonth:{}, lastAutoBackup:"" }; }
+if (!S) S = freshState();
 function ensureDefaults(){
   if (!S.billSeqByMonth) S.billSeqByMonth = {};
   const st = S.settings;
@@ -437,12 +446,22 @@ function ensureDefaults(){
   if (!st.fullPaymentMsg) st.fullPaymentMsg = "Namaste {name}, we have received your full payment for bill #{bill}. Thank you! — Ronak Fashion Hub";
   if (!st.birthdayMsg) st.birthdayMsg = "Happy Birthday {name}! Warm wishes from Ronak Fashion Hub.";
   if (st.birthdayOffer === undefined) st.birthdayOffer = "Special birthday offer for you at Ronak Fashion Hub — visit us this week!";
-  if (!st.backboneUrl) st.backboneUrl = "https://script.google.com/macros/s/AKfycbwdf_wBA-yNlH3hWmhTEmDzlF8MkM_w76t__w6bxiec3yGBUTPwEw6JC1DuVsDMjx9uzw/exec";
-  if (!st.backboneToken) st.backboneToken = "ronak-dummy-2026";
+  if (!st.backboneUrl) st.backboneUrl = "https://script.google.com/macros/s/AKfycbxddbW9qTX4roVTNIBIA3Zt5rxWVizavewkzgm7eo-m1ZsGJ6ymocVL32QcOYF5o3pw/exec";
+  if (!Array.isArray(S.enquiries)) S.enquiries = [];
   if (!Array.isArray(st.users)) st.users = [];
 }
 function GARMENTS0(){ const all = Object.assign({}, BASE_FIELDS, (S.settings && S.settings.customStyles) || {}); (((S.settings || {}).deletedStyles) || []).forEach(n => { delete all[n]; }); return Object.keys(all); }
 ensureDefaults();
+/* v19: the old TEST (dummy) backbone is retired. Any device still pointing
+   at it holds only test data, so reset that device to a clean state: it will
+   ask for the shop key, connect to the LIVE record book, and can never push
+   test data into it. The test data itself stays safe in the dummy backbone. */
+const DUMMY_BB_URL = "https://script.google.com/macros/s/AKfycbwdf_wBA-yNlH3hWmhTEmDzlF8MkM_w76t__w6bxiec3yGBUTPwEw6JC1DuVsDMjx9uzw/exec";
+if (S.settings.backboneUrl === DUMMY_BB_URL) {
+  S = freshState(); ensureDefaults();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  try { sessionStorage.removeItem("ronakUser"); } catch(e){}
+}
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); scheduleBackboneSave(); }
 const $ = id => document.getElementById(id);
 const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -545,7 +564,8 @@ function computeNotifications(){
     else if (!b.delivered && b.ddate === today()) list.push({ html: `📦 <b>Delivery due today:</b> Bill #${b.no} — ${esc(b.customerName)}`, billId: b.id });
   });
   S.bills.forEach(b => { const seen = {}; (b.items || []).forEach(it => { if (it.fabricOnly || seen[it.garment]) return; seen[it.garment] = 1; const left = billedQty(b.no, it.garment) - assignedQty(b.no, it.garment); if (left > 0) list.push({ html: `✂️ <b>Pending to assign:</b> Bill #${b.no} — ${esc(it.garment)} × ${left} remaining`, billId: "", tab: "workers" }); }); });
-  return list;
+  const enqNotes = (S.enquiries || []).filter(e => e.status === "new").map(e => ({ html: `🌐 <b>New website enquiry:</b> ${esc(e.name || "—")} · ${esc(e.phone || "")}${e.item ? " — " + esc(e.item) : ""}`, billId: "", tab: "orders" }));
+  return enqNotes.concat(list);
 }
 function renderNotifications(){
   const badge = $("bellBadge"); const box = $("notifList");
@@ -559,7 +579,23 @@ $("bellBtn").onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(x => x.classList.remove("on"));
   document.querySelectorAll("main section").forEach(x => x.classList.remove("on")); $("tab-notifications").classList.add("on");
   renderAll();
+  bbMergeEnquiries();
 };
+
+/* Pull any website enquiries this device has not seen yet. Merges ONLY the
+   enquiries list (union by id; this device's status changes win) — the rest
+   of the local data is never touched by this refresh. */
+async function bbMergeEnquiries(){
+  if (!bbConfigured()) return;
+  try { const r = await fetch(bbEndpoint(), { method: "GET", redirect: "follow" });
+    const j = await r.json();
+    if (!j || !j.ok || !j.state || !Array.isArray(j.state.enquiries)) return;
+    const have = {}; (S.enquiries || []).forEach(e => { if (e && e.id) have[e.id] = true; });
+    let added = 0;
+    j.state.enquiries.forEach(e => { if (e && e.id && !have[e.id]) { S.enquiries.push(e); added++; } });
+    if (added) { save(); renderAll(); }
+  } catch(e){}
+}
 
 /* ---------- customers tab ---------- */
 function renderCustomers(){
@@ -886,12 +922,25 @@ window.toggleDelivered = id => { const b = S.bills.find(x => x.id === id); if (!
   if (!b.delivered && deliveryStatus(b) !== "READY FOR DELIVERY") { alert("Complete all work for this bill before marking it delivered."); return; }
   b.delivered = !b.delivered; save(); renderAll(); if (openOrderId === id) openOrder(id); };
 window.closeOrderDetail = () => { openOrderId = null; $("orderDetailCard").style.display = "none"; };
+function renderEnquiries(){
+  const box = $("enqBox"); if (!box) return;
+  const all = S.enquiries || [];
+  const news = all.filter(e => e.status === "new").slice().reverse();
+  const handled = all.length - news.length;
+  if (!news.length) { box.innerHTML = handled ? `<p class='mut'>🌐 Website enquiries: none new (${handled} handled).</p>` : ""; return; }
+  box.innerHTML = `<h3 style="margin:4px 0 8px">🌐 New website enquiries (${news.length})</h3>` + news.map(e => `<div class="notifLine"><b>${esc(e.name || "—")}</b> · ${esc(e.phone || "")}${e.item ? " — <b>" + esc(e.item) + "</b>" : ""}${e.message ? "<br>" + esc(e.message) : ""}<br><span class="mut">${esc(String(e.ts || "").replace("T", " ").slice(0, 16))}</span> <button class="btn sm" onclick="enqMakeBill('${e.id}')">Make bill</button> <button class="btn alt sm" onclick="enqDone('${e.id}')">Done</button></div>`).join("") + (handled ? `<p class='mut'>${handled} earlier enquir${handled === 1 ? "y" : "ies"} handled.</p>` : "");
+}
+window.enqDone = id => { const e = (S.enquiries || []).find(x => x.id === id); if (!e) return; e.status = "done"; save(); renderAll(); };
+window.enqMakeBill = id => { const e = (S.enquiries || []).find(x => x.id === id); if (!e) return; e.status = "converted"; save(); gotoTab("billing"); resetSectionView("billing");
+  $("b_name").value = e.name || ""; $("b_phone").value = e.phone || ""; showCustInfo(); calcTotals();
+  $("billMsg").textContent = "From website enquiry" + (e.item ? ": " + e.item : "") + (e.message ? " — " + e.message : ""); };
 function renderOrders(){
   const f = $("o_filter").value;
   const q = ($("o_search").value || "").trim().toLowerCase();
   let list = [...S.bills].sort((a,b) => { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return String(b.no).localeCompare(String(a.no), undefined, { numeric: true }); });
   if (f !== "all") list = list.filter(b => statusKey(b) === f);
   if (q) list = list.filter(b => String(b.no).toLowerCase().includes(q) || String(b.customerName || "").toLowerCase().includes(q) || String(b.customerPhone || "").toLowerCase().includes(q));
+  renderEnquiries();
   $("ordersList").innerHTML = list.length ? `<table><tr><th>Bill no.</th><th>Customer</th><th>Date</th><th>Delivery Date</th><th>Total Amt</th><th>Advance Amt</th><th>Pending Amt</th><th>Payment Status</th><th>Delivery Status</th><th>Delivered</th><th>Receive payment</th><th></th></tr>${list.map(b => `<tr style="cursor:pointer" onclick="orderRowClick(event,'${b.id}')"><td>#${b.no}</td><td>${esc(b.customerName)}</td><td>${b.date}</td><td>${b.ddate||"-"}</td><td>${money(b.total)}</td><td>${money(b.advance||0)}</td><td>${money(b.credit||0)}</td><td>${statusLabel(b)}</td><td><b>${deliveryStatus(b)}</b></td><td><button class="btn alt sm" onclick="event.stopPropagation();toggleDelivered('${b.id}')">${b.delivered ? "Delivered ✓ (tap to undo)" : "Mark delivered"}</button></td><td>${(b.credit||0) > 0 ? `<input type="number" id="rp_${b.id}" placeholder="₹ amount" style="width:110px" onclick="event.stopPropagation()"> <button class="btn sm" onclick="receivePayment('${b.id}')">Receive</button>` : "—"}</td><td><button class="btn alt sm" onclick="event.stopPropagation();editBill('${b.id}')">Edit</button> <button class="btn alt sm" onclick="event.stopPropagation();reprint('${b.id}')">Print</button></td></tr>`).join("")}</table>` : "<p class='mut'>No orders in this category yet.</p>";
 }
 window.orderRowClick = (ev, id) => { if (ev.target.closest("input,button,a,select")) return; openOrder(id); };
@@ -1383,14 +1432,23 @@ async function checkPw(user, pw, stored){ if (!stored) return false; return (awa
 function isOwner(){ return !!CUR && CUR.role === "owner"; }
 function showGate(mode){
   $("loginOverlay").style.display = "flex"; document.body.classList.add("locked");
+  $("keyForm").style.display = mode === "key" ? "block" : "none";
   $("loadForm").style.display = mode === "loading" ? "block" : "none";
   $("noConnForm").style.display = mode === "noconn" ? "block" : "none";
   $("loginForm").style.display = mode === "login" ? "block" : "none";
   $("setupForm").style.display = mode === "setup" ? "block" : "none";
-  $("li_err").textContent = ""; $("su_err").textContent = "";
+  $("li_err").textContent = ""; $("su_err").textContent = ""; $("key_err").textContent = "";
 }
 $("nc_retry").onclick = () => location.reload();
 $("nc_setup").onclick = () => showGate("setup");
+$("nc_key").onclick = () => { S.settings.backboneToken = ""; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} showGate("key"); };
+$("key_btn").onclick = () => { const k = $("key_input").value.trim(); if (!k) { $("key_err").textContent = "Type the shop key."; return; }
+  S.settings.backboneToken = k;
+  /* write locally WITHOUT scheduling a backbone save: boot() must read the
+     backbone first, so a not-yet-checked device can never overwrite it */
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  boot(); };
+$("key_input").addEventListener("keydown", e => { if (e.key === "Enter") $("key_btn").click(); });
 function enterApp(u){
   CUR = { name: u.name, role: u.role };
   sessSet("ronakUser", u.name);
@@ -1484,7 +1542,7 @@ function gateOrSession(){
 }
 async function boot(){
   if (users().length) { gateOrSession(); return; }
-  if (!bbConfigured()) { showGate("setup"); return; }
+  if (!bbConfigured()) { showGate("key"); return; }
   showGate("loading");
   $("loadMsg").textContent = "Checking the backbone for your login…";
   try {
