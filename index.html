@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ronak Fashion Hub — Shop Software v19</title>
+<title>Ronak Fashion Hub — Shop Software v20</title>
 <style>
 * { box-sizing: border-box; }
 body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f7f2ea; color: #2b1a10; }
@@ -127,7 +127,7 @@ body.locked { overflow: hidden; }
 </div>
 <header>
   <div><h1 id="shopTitle">RONAK FASHION HUB</h1><div class="sub">SUITING · SHIRTING · ETHNICWEAR · TAILORING — Dakor</div></div>
-  <div class="sub">Shop Software v19</div>
+  <div class="sub">Shop Software v20</div>
 </header>
 <nav>
   <button data-tab="billing" class="on">🧾 Billing</button>
@@ -1465,6 +1465,7 @@ function applyRole(){
 }
 $("lockBtn").onclick = () => { sessDel("ronakUser"); CUR = null; location.reload(); };
 async function doLogin(){
+  try { await refreshUsersFromBackbone(); } catch(e) {} /* v20: a login deleted in the book stops working here too */
   const name = $("li_user").value.trim(), pw = $("li_pass").value;
   const u = findUser(name);
   if (!u || !(await checkPw(u.name, pw, u.hash))) { $("li_err").textContent = "Wrong username or password."; return; }
@@ -1540,8 +1541,31 @@ function gateOrSession(){
   if (u) { CUR = { name: u.name, role: u.role }; applyRole(); startApp(); return; }
   showGate("login");
 }
+/* v20: pull the login list from the backbone and adopt it when it
+   differs, so a login deleted on the owner's device is removed on
+   every other device too. An EMPTY backbone list never wipes local
+   logins — it only means this device's first sync has not landed. */
+async function refreshUsersFromBackbone(){
+  if (!bbConfigured()) return false;
+  const r = await fetch(bbEndpoint(), { method: "GET", redirect: "follow" });
+  const j = await r.json();
+  if (!j || !j.ok || !bbValidState(j.state)) return false;
+  const bu = (j.state.settings && Array.isArray(j.state.settings.users)) ? j.state.settings.users : [];
+  if (!bu.length) return false;
+  if (JSON.stringify(bu) === JSON.stringify(users())) return false;
+  S.settings.users = bu;
+  const su = sessGet("ronakUser");
+  if (su && !findUser(su)) sessDel("ronakUser");
+  _bbApplying = true;
+  try { save(); } finally { _bbApplying = false; }
+  return true;
+}
 async function boot(){
-  if (users().length) { gateOrSession(); return; }
+  if (users().length) {
+    try { await refreshUsersFromBackbone(); } catch(e) {}
+    if (users().length) { gateOrSession(); return; }
+    /* every local login was deleted in the book — fall through to the backbone check below */
+  }
   if (!bbConfigured()) { showGate("key"); return; }
   showGate("loading");
   $("loadMsg").textContent = "Checking the backbone for your login…";
